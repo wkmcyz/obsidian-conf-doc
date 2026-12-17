@@ -1,0 +1,11 @@
+import {build} from 'esbuild';
+import {mkdir,copyFile,readFile,writeFile} from 'node:fs/promises';
+const out='dist/conf-doc/';
+await mkdir(out,{recursive:true});
+const license=await readFile('LICENSE','utf8');
+const result=await build({banner:{js:'/*!\n'+license+'*/'},entryPoints:['src/main.js'],outfile:out+'main.js',platform:'browser',target:'es2022',bundle:true,format:'cjs',footer:{js:'module.exports = module.exports.default;'},external:['obsidian','@codemirror/state','@codemirror/view','@codemirror/commands'],metafile:true});
+const deps=new Set(Object.values(result.metafile.outputs).flatMap(output=>output.imports.map(i=>i.path)));
+console.log('Host modules',Array.from(deps).join(', '));
+if (Object.keys(result.metafile.inputs).some(f => f.includes('node_modules'))) throw Error('Unexpected dependency in the bundle');
+await writeFile(out+'styles.css',(await Promise.all(['styles.css','editor.css'].map(f=>readFile(f,'utf8')))).join('\n'));
+for(const f of ['manifest.json','LICENSE'])await copyFile(f,out+f);

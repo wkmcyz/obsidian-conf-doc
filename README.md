@@ -1,0 +1,45 @@
+# ConfDoc
+
+[简体中文](README.zh-CN.md) · [Download](https://github.com/wkmcyz/obsidian-conf-doc/releases/latest) · [Report an issue](https://github.com/wkmcyz/obsidian-conf-doc/issues)
+
+Keep a checklist for each team in a single Markdown table. Press Enter to continue a task inside its cell, drag rows to reorder your work, and use the same formatting controls in paragraphs and cells.
+
+ConfDoc runs in **Live Preview on Obsidian desktop**. It follows the app language for Simplified Chinese and English, with English as the fallback. It works offline with no other plugins, accounts or external services.
+
+![A launch checklist in ConfDoc with multiline tasks, status labels and text highlights](docs/en.png)
+
+## Install
+
+1. Download the `conf-doc-<version>.zip` installation package from [Releases](https://github.com/wkmcyz/obsidian-conf-doc/releases). The automatic GitHub source archives are for development.
+2. Extract the `conf-doc` folder into `<vault>/.obsidian/plugins/`. Check that `main.js`, `manifest.json` and `styles.css` are directly inside `conf-doc/`.
+3. Reload Obsidian, enable **ConfDoc** under **Settings → Community plugins**, and open a Markdown note in Live Preview.
+
+Try the editor on a copy of a note first. If another extension replaces Markdown tables, disable one of the two table editors before editing.
+
+**Upgrading from the local Doc Table Flow builds** — Disable `doc-table-flow` before enabling `conf-doc`. Both read the same table metadata. With Obsidian closed, you can copy your old `data.json` into the new folder before the first launch. Reassign custom plugin commands under **Settings → Hotkeys**. No conversion of existing notes is needed.
+
+## Try a grouped checklist
+
+Type `/table` on an empty line and choose **Insert grouped checklist**. Click a cell and type `[]` followed by a space to start a task. Click its checkbox or use the checklist shortcut. The counter above the table tracks completion.
+
+| Action | How |
+| --- | --- |
+| Continue a list or checklist inside the cell | Enter. Shift + Enter also continues a task by default. Turn this off in settings for a plain line break. |
+| Toggle a task | Cmd + L on macOS, Ctrl + L on Windows or Linux by default. Custom bindings take precedence. |
+| Move to the next or previous cell | Tab or Shift + Tab |
+| Reorder a row or column | Drag its handle. Drag a column edge to resize it. |
+| Style text | Select text and use the top toolbar. A floating toolbar also appears inside cells. |
+| Reuse a color | Choose the arrow to pick a color. The adjacent icon applies the saved color. |
+| Add a status | Pick a status at the cursor or select existing text to keep its wording. |
+
+The formatting toolbar also includes headings, emphasis, underline, strikethrough, links and lists. Table controls include column alignment, cell tint, merge, split and row or column removal.
+
+## Storage, compatibility and privacy
+
+- Editing updates the current note. The plugin does not scan or rewrite the vault on startup. It makes no network requests, collects no telemetry and saves preferences in the plugin's `data.json`.
+- Multiline cells use `<br>`. Text colors, backgrounds, underline and statuses use inline HTML spans. Widths, cell colors and merge regions live in an HTML comment starting with `<!-- dtf:v1` immediately below the table. Move the comment with the table.
+- Disabling ConfDoc leaves that Markdown and HTML in place. Merged cells retain their original contents and may display separately outside Live Preview. Other task indexers may skip tasks inside tables.
+- Live Preview provides the editing controls. Reading view has limited checkbox support. Source mode shows the stored text. The first row is a header. Nested tables, blockquoted tables and irregular column counts are outside the supported editing model.
+- The shortcut adapter reads internal Obsidian command and hotkey interfaces. App updates may affect custom bindings. Please report the app version, platform, steps to reproduce and a small example with personal information removed.
+
+See [development and testing](DEVELOPMENT.md) and the [MIT license](LICENSE).

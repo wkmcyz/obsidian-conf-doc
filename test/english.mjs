@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import {launch} from './host.mjs';
+
+const {browser,page,errors}=await launch('en');
+page.setDefaultTimeout(3000);
+try {
+  const details=await page.evaluate(async()=>{
+    await setup('Weekly plan\n\nNext step\n\n| Group | Tasks |\n| --- | --- |\n| Design | - [ ] Review icons |');
+    const prefs=plugin.settingsTab;
+    const definitions=prefs.getSettingDefinitions();
+    prefs.display();
+    await prefs.setControlValue('pinned',false);
+    const hidden=document.querySelector('.dtf-fixed').hidden;
+    await prefs.setControlValue('pinned',true);
+    await prefs.setControlValue('unknown',true);
+    return [plugin.manifest.id,plugin.manifest.name,commands.groups.name,definitions.length,
+      definitions[0].name,definitions.every(s=>s.control.type==='toggle'),hidden,plugin.data.pinned,
+      Object.hasOwn(plugin.prefs,'unknown'),prefs.getControlValue('floating')];
+  });
+  assert.deepEqual(details,['conf-doc','ConfDoc','Insert grouped checklist',6,
+    'Formatting toolbar',true,true,true,false,true]);
+  const select=part=>page.evaluate(part=>{
+    const i=docText().indexOf(part);if(i<0)throw new Error(part);
+    view.focus();view.dispatch({selection:{anchor:i,head:i+part.length}});
+  },part);
+  await select('Next step');
+  const fixed=page.locator('.dtf-fixed');
+  await fixed.getByRole('button',{name:'Apply Text color'}).click();
+  await fixed.getByRole('button',{name:'Choose Background color'}).click();
+  await page.locator('.dtf-pop').getByRole('button',{name:'Blue',exact:true}).click();
+  assert.match(await page.evaluate(()=>docText()),/color:#ed5760;background-color:#448bed45">Next step/);
+  await page.evaluate(()=>{view.focus();view.dispatch({selection:{anchor:0}});});
+  await fixed.locator('[data-action=status]').click();
+  await page.locator('.dtf-pop').getByRole('button',{name:'In progress'}).click();
+  assert.match(await page.evaluate(()=>docText()),/dtf-status-blue">In progress<\/span>/);
+  await page.locator('.dtf-cell[data-r="1"][data-c="1"]').click();
+  assert.equal(await page.locator('.dtf-input').getAttribute('aria-label'),'Row 2, column 2');
+  assert.ok(await page.getByRole('button',{name:'Delete row',exact:true}).isVisible());
+  await page.evaluate(async()=>{
+    await setup('');view.focus();commands.groups.editorCallback(editor);
+  });
+  assert.match(await page.evaluate(()=>docText()),/Draft announcement/);
+  assert.deepEqual(errors,[]);
+  console.log('PASS English toolbar, grouped tasks, IDs, setting definitions and fallback');
+}finally{await browser.close();}

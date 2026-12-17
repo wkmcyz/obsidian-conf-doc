@@ -26,6 +26,7 @@ export function tables(plugin) {
       const {id,model,raw}=this.entry;
       const grid=new Grid(view.dom.ownerDocument, plugin, model, {
         refresh:()=>plugin.bars?.get(view)?.schedule(),
+        trackEmoji:update=>plugin.bars?.get(view)?.trackEmoji(update),
         action:id=>plugin.bars?.get(view)?.act(id),
         save: (m,type)=>save(view,id,grid,m,type),
         leave: (before)=>leave(view,id,before),

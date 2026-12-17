@@ -1,9 +1,11 @@
+import {buildEmojiData} from './scripts/emoji-data.mjs';
 import {build} from 'esbuild';
 import {mkdir,copyFile,readFile,writeFile} from 'node:fs/promises';
 const out='dist/conf-doc/';
 await mkdir(out,{recursive:true});
-const license=await readFile('LICENSE','utf8');
-const result=await build({banner:{js:'/*!\n'+license+'*/'},entryPoints:['src/main.js'],outfile:out+'main.js',platform:'browser',target:'es2022',bundle:true,format:'cjs',footer:{js:'module.exports = module.exports.default;'},external:['obsidian','@codemirror/state','@codemirror/view','@codemirror/commands'],metafile:true});
+await writeFile('dist/emoji-catalog.json',JSON.stringify(buildEmojiData()));
+const license=await readFile('LICENSE','utf8')+'\n'+await readFile('THIRD-PARTY-NOTICES.txt','utf8');
+const result=await build({charset:'utf8',banner:{js:'/*!\n'+license+'*/'},entryPoints:['src/main.js'],outfile:out+'main.js',platform:'browser',target:'es2022',bundle:true,format:'cjs',footer:{js:'module.exports = module.exports.default;'},external:['obsidian','@codemirror/state','@codemirror/view','@codemirror/commands'],metafile:true});
 const deps=new Set(Object.values(result.metafile.outputs).flatMap(output=>output.imports.map(i=>i.path)));
 console.log('Host modules',Array.from(deps).join(', '));
 if (Object.keys(result.metafile.inputs).some(f => f.includes('node_modules'))) throw Error('Unexpected dependency in the bundle');

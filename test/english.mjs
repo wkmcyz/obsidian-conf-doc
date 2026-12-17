@@ -17,7 +17,7 @@ try {
       definitions[0].name,definitions.every(s=>s.control.type==='toggle'),hidden,plugin.data.pinned,
       Object.hasOwn(plugin.prefs,'unknown'),prefs.getControlValue('floating')];
   });
-  assert.deepEqual(details,['conf-doc','ConfDoc','Insert grouped checklist',6,
+  assert.deepEqual(details,['conf-doc','ConfDoc','Insert grouped checklist',7,
     'Formatting toolbar',true,true,true,false,true]);
   const select=part=>page.evaluate(part=>{
     const i=docText().indexOf(part);if(i<0)throw new Error(part);
@@ -40,6 +40,11 @@ try {
     await setup('');view.focus();commands.groups.editorCallback(editor);
   });
   assert.match(await page.evaluate(()=>docText()),/Draft announcement/);
+  await page.evaluate(async()=>{await setup('');view.focus();});
+  await fixed.getByRole('button',{name:'Insert emoji',exact:true}).click();
+  await page.getByRole('combobox',{name:'Search emoji in English or Chinese'}).fill('火');
+  await page.getByRole('option',{name:/fire .*:fire:/}).first().click();
+  assert.equal(await page.evaluate(()=>docText()),'🔥');
   assert.deepEqual(errors,[]);
   console.log('PASS English toolbar, grouped tasks, IDs, setting definitions and fallback');
 }finally{await browser.close();}

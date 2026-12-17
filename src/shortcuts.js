@@ -24,7 +24,7 @@ for(let i=0;i<=6;i++)commands['set-heading-'+i]='heading-'+i;
 for(const color of ['red','orange','yellow','green','blue','purple'])commands['toggle-highlight-'+color]='highlight-'+color;
 const actions=new Map(Object.entries(commands).map(([id,action])=>['editor:'+id,action]));
 for(const id of ['insert-current-date','insert-current-time'])actions.set(id,id);
-for(const [name,action] of Object.entries({'underline':'u','text-color':'fg','text-background':'bg','status':'status'}))
+for(const [name,action] of Object.entries({'underline':'u','text-color':'fg','text-background':'bg','status':'status','insert-emoji':'emoji'}))
   actions.set('conf-doc:'+name,action);
 const builtins={
   bold:'b',italic:'i',comment:'/',toggle:'l',link:'k',deleteLine:'d',undo:'z',redo:'z'
@@ -123,7 +123,7 @@ function run(grid,action) {
   const view=grid.input;
   if(!view)return;
   if(action==='headings')return chooseHeading(grid);
-  if(['fg','bg','status'].includes(action))return grid.host.action(action);
+  if(['fg','bg','status','emoji'].includes(action))return grid.host.action(action);
   if(action==='insert-current-date'||action==='insert-current-time')return insertTimestamp(grid,action);
   if(action==='tag')return insertInCell(view,'#','from');
   if(action==='moveUp')return moveLineUp(view);

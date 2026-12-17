@@ -18,6 +18,14 @@ Try the editor on a copy of a note first. If another extension replaces Markdown
 
 **Upgrading from the local Doc Table Flow builds** — Disable `doc-table-flow` before enabling `conf-doc`. Both read the same table metadata. With Obsidian closed, you can copy your old `data.json` into the new folder before the first launch. Reassign custom plugin commands under **Settings → Hotkeys**. No conversion of existing notes is needed.
 
+## Insert emoji
+
+In a paragraph or a table cell, type `:` to see recent and popular emoji. Continue with a Chinese or English keyword such as `:火`, `:完成`, `:smile` or `:bug`. Use ↑ and ↓ to choose, then Enter to insert. You can also click a result. Esc keeps the text you typed. Undo restores the original query.
+
+The smile button opens a searchable picker. To use only the button or a custom hotkey, turn off **Suggest emoji after a colon** in **Settings → ConfDoc**. Assign a hotkey to **ConfDoc → Insert emoji** under **Settings → Hotkeys**.
+
+Search works offline. The plugin saves up to eight recent emoji in this vault’s preferences. It inserts Unicode characters directly into Markdown. Appearance and support for newer characters depend on the system font. See [data credits](THIRD-PARTY-NOTICES.txt).
+
 ## Try a grouped checklist
 
 Type `/table` on an empty line and choose **Insert grouped checklist**. Click a cell and type `[]` followed by a space to start a task. Click its checkbox or use the checklist shortcut. The counter above the table tracks completion.

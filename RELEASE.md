@@ -1,13 +1,15 @@
-## ConfDoc 3.1.1
+## ConfDoc 3.2.0
 
-ConfDoc brings the same formatting tools to paragraphs and table cells in Obsidian desktop Live Preview.
+Insert emoji in paragraphs and table cells in desktop Live Preview.
 
-- Keep several tasks in one cell. Press Enter to continue, check them off in place and see progress above the table.
-- Reuse text and background colors, add a status and format headings with your editor shortcuts.
-- Drag rows and columns, resize columns, and merge or split cells.
-- Use the interface in English or Simplified Chinese. No other plugins or network access are required.
+- Type `:` for recent emoji or search in English or Chinese. Try `:rocket`, `:bug` or `:完成`.
+- Press ↑ or ↓ to choose and Enter to insert, or click a result. Esc leaves your query in place.
+- Open the smile button or bind a shortcut to **Insert emoji**. You can disable colon suggestions in ConfDoc settings.
+- Search works offline. Notes store Unicode characters. ConfDoc remembers up to eight recent choices per vault.
 
-**Manual installation** — Extract `conf-doc-3.1.1.zip` into your vault's `.obsidian/plugins/` directory. Reload Obsidian and enable ConfDoc. GitHub's source archives contain the project files.
+在正文和表格单元格中输入英文冒号 `:` 或点击笑脸，即可用中文和英文离线搜索表情。用方向键选择，回车插入，Esc 取消。可在 ConfDoc 设置中关闭冒号触发。
+
+**Manual installation** — Extract `conf-doc-3.2.0.zip` into your vault's `.obsidian/plugins/` directory. Reload Obsidian and enable ConfDoc. GitHub's source archives contain the project files.
 
 **Existing local installations** — Disable `doc-table-flow` first. ConfDoc preserves its table layout comments. Copy your settings file if needed and reassign plugin hotkeys under the new name. See the [upgrade guide](https://github.com/wkmcyz/obsidian-conf-doc#install).
 

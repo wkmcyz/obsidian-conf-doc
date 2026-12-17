@@ -59,5 +59,14 @@ for(const [lang,data] of Object.entries(examples)){
     assert.equal(await page.locator('.dtf-floating').isVisible(),lang==='zh');
     assert.deepEqual(errors,[]);
     await page.screenshot({path:'docs/'+lang+'.png'});
+    if(lang==='zh'){
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('End');
+      await page.keyboard.insertText(' :火');
+      await page.locator('.dtf-emoji-list').waitFor({timeout:2000});
+      assert.equal(await page.locator('.dtf-emoji-option[aria-selected=true] .dtf-emoji-icon').innerText(),'🔥');
+      await page.screenshot({path:'docs/emoji.png'});
+      assert.deepEqual(errors,[]);
+    }
   }finally{await browser.close();}
 }

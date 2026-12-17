@@ -6,7 +6,7 @@ import {readingView} from './dom.js';
 import {makeTable,serializeTable} from './model.js';
 
 const message=s=>new Notice('ConfDoc · '+s,3200);
-const DEFAULTS={pinned:true,floating:true,fgColor:'#ed5760',bgColor:'#d4a20b',singleClick:true,taskOnShift:true,tabEdit:true,toolbar:true};
+const DEFAULTS={pinned:true,emojiOnColon:true,recentEmoji:[],floating:true,fgColor:'#ed5760',bgColor:'#d4a20b',singleClick:true,taskOnShift:true,tabEdit:true,toolbar:true};
 const GROUPS=makeTable(4,3);
 GROUPS.cells=t([['分组','待办','备注'],['后台','',''],['App','',''],['运营','- [ ] 小红书账号\n- [ ] aa','']],
   [['Group','Tasks','Notes'],['Backend','',''],['App','',''],['Operations','- [ ] Draft announcement\n- [ ] Collect feedback','']]);
@@ -64,6 +64,7 @@ function slashMenu(app) {
 const preferences=[
   ['pinned',t("顶部格式栏","Formatting toolbar"),t("在实时预览顶部显示格式、颜色和插入工具。","Show formatting, color and insertion tools above the editor.")],
   ['floating',t("单元格选区浮动栏","Selection toolbar in cells"),t("只在表格单元格内选中文字时显示。正文使用顶部格式栏。","Show a floating toolbar only when selecting text inside a cell.")],
+  ['emojiOnColon',t("输入英文冒号时显示表情","Suggest emoji after a colon"),t("输入 : 后可用中文或英文搜索表情。关闭后仍可通过工具栏插入。","Type : and search in English or Chinese. The toolbar button works even when this is off.")],
   ['singleClick',t("单击编辑","Single-click editing"),t("关闭后双击或按 Enter 进入编辑。","When off, double-click or press Enter to start editing.")],
   ['taskOnShift',t("Shift + Enter 继续待办","Continue tasks with Shift + Enter"),t("关闭后 Shift + Enter 只换行。Enter 始终续写列表。","When off, Shift + Enter inserts a line break. Enter still continues lists.")],
   ['tabEdit',t("Tab 后继续编辑","Keep editing after Tab"),t("移动到相邻单元格时直接开始输入。","Type immediately after moving to another cell.")],
@@ -107,6 +108,12 @@ export default class ConfDoc extends Plugin {
     });
     return this.saving;
   }
+  rememberEmoji(glyph){
+    const recent=this.prefs.recentEmoji;
+    if(recent[0]===glyph)return;
+    this.prefs.recentEmoji=[glyph,...recent.filter(s=>s!==glyph)].slice(0,8);
+    this.savePrefs();
+  }
   rememberColor(id,color){
     const key=id+'Color';
     if(this.prefs[key]===color)return;
@@ -117,6 +124,7 @@ export default class ConfDoc extends Plugin {
   async onload(){
     this.saving=Promise.resolve();
     this.prefs={...DEFAULTS,...await this.loadData()};
+    if(!Array.isArray(this.prefs.recentEmoji))this.prefs.recentEmoji=[];
     for(const key of ['fgColor','bgColor']){
       if(!/^#[a-f\d]{6}$/i.test(this.prefs[key]))this.prefs[key]=DEFAULTS[key];
       this.prefs[key]=this.prefs[key].toLowerCase();
@@ -132,7 +140,7 @@ export default class ConfDoc extends Plugin {
       editorCallback:editor=>insertTable(editor,choice,editor.getCursor())
     });
     for(const [id,action,name] of [['underline','u',t("切换下划线","Toggle underline")],['text-color','fg',t("选择文字颜色","Choose text color")],
-        ['text-background','bg',t("选择背景颜色","Choose background color")],['status','status',t("插入或修改状态标签","Insert or edit status")]]){
+        ['insert-emoji','emoji',t("插入表情","Insert emoji")],['text-background','bg',t("选择背景颜色","Choose background color")],['status','status',t("插入或修改状态标签","Insert or edit status")]]){
       this.addCommand({id,name,checkCallback:checking=>{
         for(const bar of this.bars.values()){
           if(!bar.doc.hasFocus()||!bar.target())continue;

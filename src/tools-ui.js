@@ -12,9 +12,9 @@ const tools=[
   ['bold','bold',t("粗体","Bold")],['italic','italic',t("斜体","Italic")],['u','underline',t("下划线","Underline")],['strike','strikethrough',t("删除线","Strikethrough")],null,
   ['fg','type',t("文字颜色","Text color")],['bg','highlighter',t("背景颜色","Background color")],['link','link',t("链接","Link")],['clear','remove-formatting',t("清除格式","Clear formatting")],null,
   ['task','list-checks',t("待办","Task")],['bullet','list',t("无序列表","Bullet list")],['number','list-ordered',t("有序列表","Numbered list")],['quote','text-quote',t("引用","Quote")],null,
-  ['table','table',t("插入表格","Insert table")],['divider','minus',t("分隔线","Horizontal rule")],['status','tag',t("状态标签","Status")]
+  ['table','table',t("插入表格","Insert table")],['divider','minus',t("分隔线","Horizontal rule")],['emoji','smile',t("插入表情","Insert emoji")],['status','tag',t("状态标签","Status")]
 ];
-const mini=new Set(['heading','bold','italic','u','strike','fg','bg','link','clear','status']);
+const mini=new Set(['heading','bold','italic','u','strike','fg','bg','link','clear','emoji','status']);
 export const menus=new Set(['heading','fg','bg','table','status','link']);
 function btn(parent,action,label,ico,text) {
   const b=add(parent,'button','dtf-action');
@@ -50,6 +50,9 @@ export function buildBar(root,small=false){
     }
     const b=btn(box,id,label,ico,!small&&id==='status'?t("状态","Status"):'');
     if(id==='heading')b.prepend(add(b,'span','dtf-level',t("正文","Body")));
+    if(id==='emoji'){
+      b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-expanded','false');
+    }
     if(menus.has(id))b.setAttribute('aria-haspopup','true');
   }
 }
@@ -70,7 +73,7 @@ export function drawBar(root,state,inCell,disabled,prefs) {
       }
       continue;
     }
-    if(!['heading','table','divider','clear'].includes(id))b.setAttribute('aria-pressed',String(!!state[id]));
+    if(!['heading','table','divider','clear','emoji'].includes(id))b.setAttribute('aria-pressed',String(!!state[id]));
   }
 }
 export function buildMenu(root,id,state,target,prefs){

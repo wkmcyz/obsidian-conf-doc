@@ -1,3 +1,4 @@
+import {EmojiPicker,insertEmoji,trackTrigger,triggerAt} from './emoji-picker.js';
 import {writeLink,linkTarget} from './links.js';
 import {Scope} from 'obsidian';
 import {Prec} from '@codemirror/state';
@@ -12,7 +13,7 @@ import {inlineTokens} from './inline.js';
 import {guardRich,decorateRich} from './rich-display.js';
 import {statusLabels,buildBar,drawBar,buildMenu,colorAction,menus,place} from './tools-ui.js';
 
-const bodyActions=/^(?:heading-[0-6]|bold|italic|u|strike|highlight(?:-\w+)?|link|clear|quote|task|toggle|bullet|number|cycle|divider|table|fg|bg|status)$/;
+const bodyActions=/^(?:heading-[0-6]|bold|italic|u|strike|highlight(?:-\w+)?|link|clear|quote|task|toggle|bullet|number|cycle|divider|table|fg|bg|status|emoji)$/;
 function blocked(state,field,from,to){
   const meta=state.field(field,false);
   if(!meta||!enabled(state))return true;
@@ -71,6 +72,7 @@ class Bar {
     if(!this.live)return;
     if(u.docChanged||u.selectionSet||u.viewportChanged||u.startState.field(this.field,false)!==u.state.field(this.field,false))
       Object.assign(this,richInViewport(this.view,this.field));
+    if(u.docChanged||u.selectionSet)this.trackEmoji(u);
     if(u.selectionSet||u.docChanged||u.focusChanged||u.geometryChanged||u.viewportChanged)this.schedule();
   }
   sync(){
@@ -120,6 +122,21 @@ class Bar {
         if(this.menu?.action===id&&(id==='fg'||id==='bg'))this.act(colorAction(id,e.target.value));
       }
     });
+    // Pinyin pre-edit may contain spaces or apostrophes. Parse it only
+    // after composition ends, using the colon that started this query.
+    listen(view.dom,'compositionstart',()=>{
+      if(this.trigger){this.composingEmoji=this.trigger;this.pop.hidden=true;}
+    },true);
+    listen(view.dom,'compositionend',()=>{
+      const saved=this.composingEmoji;
+      if(saved)queueMicrotask(()=>{
+        if(this.composingEmoji!==saved||!this.live)return;
+        this.composingEmoji=null;
+        this.trigger=triggerAt(saved.view,saved.view.state,from=>from===saved.from);
+        this.syncEmoji();
+      });
+      this.schedule();
+    },true);
     listen(view.dom,'focusin',()=>{this.syncScope();this.schedule();});
     listen(view.dom,'focusout',()=>{this.popScope();this.schedule();});
     listen(doc,'focusin',e=>{
@@ -135,11 +152,32 @@ class Bar {
       if(this.dragging){this.dragging=false;this.schedule();}
     },true);
     listen(doc,'scroll',e=>{
-      if(!this.owns(e.target)&&view.dom.contains(e.target)){this.close();this.schedule();}
+      if(!this.owns(e.target)&&view.dom.contains(e.target)){
+        if(!this.menu?.auto)this.close();
+        this.schedule();
+      }
     },true);
     listen(this.win,'resize',()=>{this.close();this.schedule();});
     listen(doc,'keydown',ev=>{
-      if(ev.key==='Escape'&&this.menu&&(view.dom.contains(ev.target)||this.owns(ev.target))){
+      const m=this.menu;
+      if(!m||!(view.dom.contains(ev.target)||this.owns(ev.target)))return;
+      if(ev.isComposing||ev.keyCode===229||m.view.compositionStarted||m.grid?.composing){
+        // Keep the editor's Enter/arrow bindings out of candidate selection.
+        // Allow the input method itself to perform its default action.
+        if(m.picker&&['Enter','Escape','ArrowDown','ArrowUp'].includes(ev.key))ev.stopPropagation();
+        return;
+      }
+      if(m.picker&&!ev.ctrlKey&&!ev.altKey&&!ev.metaKey&&!ev.shiftKey){
+        if(ev.key==='Tab'){this.close(true);return;}
+        if(['ArrowUp','ArrowDown','Enter'].includes(ev.key)){
+          if(m.auto&&!this.valid(this.target())){this.close();return;}
+          ev.preventDefault();ev.stopPropagation();
+          if(ev.key!=='Enter')m.picker.move(ev.key==='ArrowDown'?1:-1);
+          else if(m.picker.items.length)this.act('emoji-pick');
+          return;
+        }
+      }
+      if(ev.key==='Escape'){
         ev.preventDefault();ev.stopPropagation();this.close(true);
       }
     },true);
@@ -183,6 +221,57 @@ class Bar {
     if(state.selection.ranges.length!==1||blocked(state,this.field,sel.from,sel.to))return null;
     return {view:this.view};
   }
+  trackEmoji(update){
+    if(!this.live||this.composingEmoji||!this.plugin.prefs.emojiOnColon||this.doc.activeElement!==update.view.contentDOM)return;
+    const next=trackTrigger(update,this.trigger);
+    if(next===this.trigger||!next&&!this.trigger)return;
+    this.trigger=next;
+    // CodeMirror disallows layout reads during an update. Finish before the
+    // next keystroke, including Enter pressed immediately after the query.
+    queueMicrotask(()=>{if(this.live&&this.trigger===next)this.syncEmoji();});
+  }
+  syncEmoji(){
+    if(this.composingEmoji)return;
+    const range=this.trigger;
+    if(!range||!this.plugin.prefs.emojiOnColon){
+      this.trigger=null;
+      if(this.menu?.auto)this.close();
+      return;
+    }
+    const t=this.target();
+    if(range.view.compositionStarted||gridFor(this.doc.activeElement)?.composing)return;
+    if(t?.view!==range.view||t.view.state.doc!==range.doc||!range.sel.eq(t.view.state.selection)){
+      this.close();return;
+    }
+    const rect=t.view.coordsAtPos(range.to);
+    if(!rect){this.close();return;}
+    if(range.noResults)return;
+    if(!this.menu?.auto||!this.valid(t)){
+      this.showEmoji(t,null,range);
+      if(!this.menu.picker.items.length){this.close();this.trigger={...range,noResults:true};return;}
+    }
+    place(this.pop,rect,this.win,{pane:this.view.scrollDOM.getBoundingClientRect()});
+  }
+  showEmoji(t,origin,range){
+    const prior=this.menu?.auto?this.trigger:null;
+    this.close();
+    this.trigger=range;
+    const {doc,selection:sel}=t.view.state;
+    const {from,to}=range||prior||sel.main;
+    const picker=new EmojiPicker(this.pop,this.plugin.prefs.recentEmoji,range?.query);
+    this.menu={...t,action:'emoji',doc,sel,origin,from,to,picker,auto:!!range};
+    if(t.grid)t.grid.popup=this.pop;
+    if(!range){
+      if(prior){
+        picker.input.value=prior.query;
+        picker.render(prior.query);
+      }
+      origin?.setAttribute('aria-expanded','true');
+      const rect=origin?.getBoundingClientRect()||t.view.coordsAtPos(sel.main.head)||t.view.dom.getBoundingClientRect();
+      place(this.pop,rect,this.win);
+      picker.input.focus({preventScroll:true});
+    }
+  }
   schedule(){
     if(!this.live||this.frame)return;
     this.frame=this.win.requestAnimationFrame(()=>{this.frame=null;this.refresh();});
@@ -190,12 +279,13 @@ class Bar {
   refresh(){
     if(!this.live)return;
     this.fixed.hidden=!this.plugin.prefs.pinned;
+    if(this.trigger||this.menu?.auto)this.syncEmoji();
     if(this.menu&&this.pop.contains(this.doc.activeElement)){
       if(this.menu.view.dom.isConnected&&this.menu.view.state.doc===this.menu.doc)return;
       this.close();
     }
     const t=this.target();
-    if(this.menu&&!this.valid(t))this.close();
+    if(this.menu&&!this.valid(t)&&!this.composingEmoji)this.close();
     const sel=t?.view?.state.selection.main;
     const line=sel?t.view.state.doc.lineAt(sel.from):null;
     const state=line?context(line.text,sel.from-line.from):{level:0};
@@ -224,6 +314,19 @@ class Bar {
     if(!t||this.menu&&!this.valid(t)){this.close();return;}
     if(!t.view){t.grid.start(t.grid.lastCaret);t.view=t.grid.input;}
     if(!t.view||t.view.composing)return;
+    if(action==='emoji'){
+      if(this.menu?.action===action&&!this.menu.auto){this.close(true);return;}
+      this.showEmoji(t,origin);return;
+    }
+    if(action==='emoji-pick'){
+      const m=this.menu;
+      if(!m?.picker)return;
+      const item=m.picker.items[origin?.dataset.index??m.picker.index];
+      if(!item)return;
+      this.close();
+      if(insertEmoji(m,item.glyph))this.plugin.rememberEmoji(item.glyph);
+      this.schedule();return;
+    }
     if(action==='save-link'||action==='unlink'){
       if(!this.menu?.target)return;
       const form=this.pop.querySelector('form');
@@ -273,11 +376,13 @@ class Bar {
     this.formScope=null;
   }
   close(focus=false){
+    this.composingEmoji=this.trigger=null;
     this.leaveForm();
     if(this.menu?.grid)this.menu.grid.popup=null;
     const t=this.menu;this.menu=null;
     if(t?.origin?.hasAttribute('aria-expanded'))t.origin.setAttribute('aria-expanded','false');
     if(this.pop)this.pop.hidden=true;
+    if(t?.picker)this.pop.replaceChildren();
     if(focus&&t?.view.dom.isConnected)t.view.focus();
     t?.grid?.blurIfOutside();
   }

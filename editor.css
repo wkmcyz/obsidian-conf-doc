@@ -111,3 +111,23 @@
 .markdown-source-view .cm-content .cm-line.dtf-inline-heading {font-size:var(--dtf-heading-size);font-weight:700;line-height:1.55;}
 .cm-content .dtf-html-delimiter {display:none !important;}
 .dtf-inline-heading .dtf-syntax {color:var(--text-faint);}
+
+/* The same result list is used beside the caret and in the toolbar dialog. */
+.dtf-pop[data-kind=emoji] {width:310px;}
+.dtf-pop input.dtf-emoji-search {
+  display:block;width:100%;height:32px;padding:5px 9px;margin:2px 0 4px;
+  font-size:13px;color:var(--bar-fg);background:var(--bar-surface);
+}
+.dtf-emoji-list {
+  max-height:min(238px,45vh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+}
+.dtf-pop button.dtf-emoji-option {
+  display:flex;align-items:center;justify-content:flex-start;width:100%;height:34px;
+  gap:9px;padding:0 9px;margin:0;box-shadow:none;background:none;
+  font:inherit;border:none;border-radius:6px;color:var(--bar-fg);cursor:pointer;
+}
+.dtf-pop button.dtf-emoji-option[aria-selected=true] {background:var(--bar-soft);}
+.dtf-emoji-icon {flex:none;width:24px;text-align:center;font-size:19px;line-height:1.4;}
+.dtf-emoji-name,.dtf-emoji-code {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dtf-emoji-code {margin-left:auto;max-width:49%;color:var(--text-muted);font-size:12px;}
+.dtf-ui button[data-action=emoji][aria-expanded=true] {background:var(--bar-soft);color:var(--text-accent);}

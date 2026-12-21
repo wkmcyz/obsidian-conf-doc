@@ -1,4 +1,4 @@
-/* The pinned toolbar is a sibling of the scroller in each live editor.
+/* The toolbar belongs to one Live Preview editor, even when docked in its header.
    Popovers belong to the owner document, including Obsidian pop-out windows. */
 .dtf-ui {
   --bar-line:var(--background-modifier-border,#dadce2);
@@ -22,6 +22,29 @@
   max-width:100%;white-space:nowrap;overscroll-behavior:contain;
 }
 .dtf-fixed .dtf-actions {width:max-content;margin:0 auto;padding:1px 0;}
+.dtf-fixed button.dtf-pan {display:none;}
+/* Keep the original title and both groups of native controls intact.
+   Equal flexible space on the two sides centers the tools in wide panes. */
+.view-header.dtf-has-toolbar>.view-header-title-container {
+  flex:1 1 0;min-width:min(14%,120px);justify-content:flex-start;
+}
+.view-header.dtf-has-toolbar>.view-header-title-container:focus-within {min-width:min(34%,320px);}
+.view-header.dtf-has-toolbar>.view-actions {flex:1 0 auto;justify-content:flex-end;}
+.view-header.dtf-has-toolbar>.dtf-fixed {
+  display:flex;align-items:center;align-self:center;flex:0 1 auto;width:max-content;
+  height:100%;margin:0;padding:0;background:transparent;border:0;z-index:auto;
+  -webkit-app-region:no-drag;
+}
+.view-header>.dtf-fixed .dtf-actions {min-width:0;flex:1 1 auto;gap:1px;padding:0;}
+.view-header>.dtf-fixed .dtf-actions>i {margin-inline:3px;}
+.view-header>.dtf-fixed.dtf-overflow button.dtf-pan {
+  display:flex;align-items:center;justify-content:center;flex:none;
+  background:transparent;box-shadow:none;border:0;border-radius:5px;cursor:pointer;
+  color:var(--text-muted);margin:0;padding:0;width:20px;height:28px;
+}
+.view-header>.dtf-fixed button.dtf-pan svg {width:14px;height:14px;}
+.view-header>.dtf-fixed button.dtf-pan:disabled {opacity:.25;cursor:default;}
+.view-header>.dtf-fixed button.dtf-pan:enabled:hover {background:var(--bar-hover);color:var(--bar-fg);}
 .dtf-actions>i {height:17px;flex:0 0 1px;background:var(--bar-line);margin-inline:5px;}
 .dtf-ui button.dtf-action {
   display:inline-flex;align-items:center;justify-content:center;gap:5px;

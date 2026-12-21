@@ -1,15 +1,12 @@
-## ConfDoc 3.2.0
+## ConfDoc 3.2.1
 
-Insert emoji in paragraphs and table cells in desktop Live Preview.
+Formatting tools now share the navigation row in desktop Live Preview. The note title and view controls remain available. In narrower panes, use the small arrows or scroll horizontally to reach the remaining tools.
 
-- Type `:` for recent emoji or search in English or Chinese. Try `:rocket`, `:bug` or `:完成`.
-- Press ↑ or ↓ to choose and Enter to insert, or click a result. Esc leaves your query in place.
-- Open the smile button or bind a shortcut to **Insert emoji**. You can disable colon suggestions in ConfDoc settings.
-- Search works offline. Notes store Unicode characters. ConfDoc remembers up to eight recent choices per vault.
+When the header is hidden or the pane is too narrow, the toolbar returns to the top of the editor. To keep a separate toolbar, turn off **Show formatting tools in the navigation bar** under **Settings → ConfDoc**.
 
-在正文和表格单元格中输入英文冒号 `:` 或点击笑脸，即可用中文和英文离线搜索表情。用方向键选择，回车插入，Esc 取消。可在 ConfDoc 设置中关闭冒号触发。
+格式栏现在与后退、前进和阅读按钮共用一行。窄分屏可以用小箭头、触控板或滚轮横向滚动。要恢复原来的两行布局，在「设置 → ConfDoc」关闭「格式栏与导航栏同行」。
 
-**Manual installation** — Extract `conf-doc-3.2.0.zip` into your vault's `.obsidian/plugins/` directory. Reload Obsidian and enable ConfDoc. GitHub's source archives contain the project files.
+**Manual installation** — Extract `conf-doc-3.2.1.zip` into your vault's `.obsidian/plugins/` directory. Reload Obsidian and enable ConfDoc. GitHub's source archives contain the project files.
 
 **Existing local installations** — Disable `doc-table-flow` first. ConfDoc preserves its table layout comments. Copy your settings file if needed and reassign plugin hotkeys under the new name. See the [upgrade guide](https://github.com/wkmcyz/obsidian-conf-doc#install).
 

@@ -6,7 +6,7 @@ import {readingView} from './dom.js';
 import {makeTable,serializeTable} from './model.js';
 
 const message=s=>new Notice('ConfDoc · '+s,3200);
-const DEFAULTS={pinned:true,emojiOnColon:true,recentEmoji:[],floating:true,fgColor:'#ed5760',bgColor:'#d4a20b',singleClick:true,taskOnShift:true,tabEdit:true,toolbar:true};
+const DEFAULTS={pinned:true,toolbarInHeader:true,emojiOnColon:true,recentEmoji:[],floating:true,fgColor:'#ed5760',bgColor:'#d4a20b',singleClick:true,taskOnShift:true,tabEdit:true,toolbar:true};
 const GROUPS=makeTable(4,3);
 GROUPS.cells=t([['分组','待办','备注'],['后台','',''],['App','',''],['运营','- [ ] 小红书账号\n- [ ] aa','']],
   [['Group','Tasks','Notes'],['Backend','',''],['App','',''],['Operations','- [ ] Draft announcement\n- [ ] Collect feedback','']]);
@@ -63,6 +63,7 @@ function slashMenu(app) {
 
 const preferences=[
   ['pinned',t("顶部格式栏","Formatting toolbar"),t("在实时预览顶部显示格式、颜色和插入工具。","Show formatting, color and insertion tools above the editor.")],
+  ['toolbarInHeader',t("格式栏与导航栏同行","Show formatting tools in the navigation bar"),t("在后退、前进和阅读按钮之间显示格式栏。关闭后恢复独立一行。","Place formatting tools between navigation and view controls. Turn off to keep a separate row.")],
   ['floating',t("单元格选区浮动栏","Selection toolbar in cells"),t("只在表格单元格内选中文字时显示。正文使用顶部格式栏。","Show a floating toolbar only when selecting text inside a cell.")],
   ['emojiOnColon',t("输入英文冒号时显示表情","Suggest emoji after a colon"),t("输入 : 后可用中文或英文搜索表情。关闭后仍可通过工具栏插入。","Type : and search in English or Chinese. The toolbar button works even when this is off.")],
   ['singleClick',t("单击编辑","Single-click editing"),t("关闭后双击或按 Enter 进入编辑。","When off, double-click or press Enter to start editing.")],

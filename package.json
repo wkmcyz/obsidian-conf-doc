@@ -5,11 +5,11 @@
   "author": "wkmcyz",
   "license": "MIT",
   "repository": "github:wkmcyz/obsidian-conf-doc",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test test/*.test.mjs",
-    "browser": "node test/browser.mjs && node test/english.mjs",
+    "browser": "node test/browser.mjs && node test/english.mjs && node test/navigation.mjs",
     "lint": "eslint \"src/**/*.js\" manifest.json",
     "check": "npm run lint && npm test && npm run build && npm run browser",
     "release": "node scripts/release.mjs"

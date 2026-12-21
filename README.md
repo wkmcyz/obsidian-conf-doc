@@ -18,6 +18,10 @@ Try the editor on a copy of a note first. If another extension replaces Markdown
 
 **Upgrading from the local Doc Table Flow builds** — Disable `doc-table-flow` before enabling `conf-doc`. Both read the same table metadata. With Obsidian closed, you can copy your old `data.json` into the new folder before the first launch. Reassign custom plugin commands under **Settings → Hotkeys**. No conversion of existing notes is needed.
 
+## Toolbar position
+
+Formatting tools share the navigation row with the back and forward buttons, note title and view controls. In narrow panes, scroll the tools using the chevrons, mouse wheel or trackpad. When the navigation bar is hidden or too small, the toolbar returns to its own row. To always keep two rows, turn off **Show formatting tools in the navigation bar** in **Settings → ConfDoc**.
+
 ## Insert emoji
 
 In a paragraph or a table cell, type `:` to see recent and popular emoji. Continue with a Chinese or English keyword such as `:火`, `:完成`, `:smile` or `:bug`. Use ↑ and ↓ to choose, then Enter to insert. You can also click a result. Esc keeps the text you typed. Undo restores the original query.

@@ -233,6 +233,7 @@ function host(state, cm, keys, markdown, icons, createElement) {
       }
     }
   });
+  window.setHeaderIcon=setIcon;
   const modules = {obsidian, "@codemirror/state":state, "@codemirror/view":cm, "@codemirror/commands":keys};
   const pluginModule = {exports:{}};
   window.loadPlugin = (source, manifest) => {

@@ -17,7 +17,7 @@ try {
       definitions[0].name,definitions.every(s=>s.control.type==='toggle'),hidden,plugin.data.pinned,
       Object.hasOwn(plugin.prefs,'unknown'),prefs.getControlValue('floating')];
   });
-  assert.deepEqual(details,['conf-doc','ConfDoc','Insert grouped checklist',7,
+  assert.deepEqual(details,['conf-doc','ConfDoc','Insert grouped checklist',8,
     'Formatting toolbar',true,true,true,false,true]);
   const select=part=>page.evaluate(part=>{
     const i=docText().indexOf(part);if(i<0)throw new Error(part);

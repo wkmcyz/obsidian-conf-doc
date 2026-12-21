@@ -11,6 +11,7 @@ The build reads English and Simplified Chinese labels, tags and shortcodes from 
 需要 Node.js 22 或更新版本和本地 Chrome。运行 `npm ci` 安装开发依赖，再运行 `npm run build`，产物是 `dist/conf-doc/` 下的四个文件。构建时会打包本地表情数据和许可声明。运行时仅由 Obsidian 提供 obsidian 和 @codemirror 的 state、view、commands 模块。
 
 - `npm test` 覆盖 Markdown 编解码、合并、移动、列表、标题与行内格式、选区和光标映射。
+- `test/navigation.mjs` 检查导航栏与格式栏布局、窄分屏滚动、多面板隔离、原生标题栏隐藏和重建、插件卸载与设置切换。可同时设置 `OBSIDIAN_CSS` 和 `THEME_CSS` 在浏览器中加载本地样式，使用 `NAV_PREVIEW` 指定预览图的 PNG 输出路径。
 - `test/emoji.test.mjs` 和 `test/emoji.mjs` 覆盖中英文检索、误触过滤、中文组字、鼠标键盘操作、两种编辑区、撤销、偏好保存和卸载。
 - `test/format-shortcuts.mjs` 由浏览器测试调用。模拟的宿主在窗口捕获阶段记录漏到正文的快捷键，测试同时按原文比对表格和前后正文。修改快捷键逻辑后应检查自定义、取消绑定、焦点切换和输入法事件。
 - `node test/visible-spans.mjs` 模拟 Obsidian 在光标离开后将整段 HTML 渲染为内联组件的行为。用可见文字、实际绘制宽度和 Markdown 原文共同验证颜色显示。正文的标签仅用样式隐藏，避免和这个整段组件同时替换相同的字符。独立单元格仍由内部编辑器渲染。

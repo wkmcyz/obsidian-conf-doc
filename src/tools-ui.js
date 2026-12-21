@@ -57,7 +57,7 @@ export function buildBar(root,small=false){
   }
 }
 export function drawBar(root,state,inCell,disabled,prefs) {
-  for(const b of root.querySelectorAll('button')){
+  for(const b of root.querySelectorAll('button[data-action]')){
     const id=b.dataset.action;
     b.disabled=disabled||inCell&&id==='table';
     if(id==='table')b.title=inCell?t("格内不支持嵌套表格","Tables cannot be nested"):t("插入表格","Insert table");

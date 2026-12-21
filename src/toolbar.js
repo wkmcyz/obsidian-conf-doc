@@ -1,3 +1,4 @@
+import {ToolbarDock} from './toolbar-dock.js';
 import {EmojiPicker,insertEmoji,trackTrigger,triggerAt} from './emoji-picker.js';
 import {writeLink,linkTarget} from './links.js';
 import {Scope} from 'obsidian';
@@ -100,7 +101,7 @@ class Bar {
     };
     this.fixed=root('dtf-fixed');buildBar(this.fixed);
     this.fixed.hidden=!plugin.prefs.pinned;
-    view.dom.insertBefore(this.fixed,view.scrollDOM.parentElement===view.dom?view.scrollDOM:view.dom.firstChild);
+    this.dock=new ToolbarDock(view,this.fixed,()=>this.schedule());
     this.bubble=root('dtf-floating',doc.body);buildBar(this.bubble,true);
     this.pop=root('dtf-pop',doc.body);
     // Form fields own copy, paste, undo and typing while the link dialog
@@ -279,6 +280,7 @@ class Bar {
   refresh(){
     if(!this.live)return;
     this.fixed.hidden=!this.plugin.prefs.pinned;
+    this.dock.update(!this.fixed.hidden&&this.plugin.prefs.toolbarInHeader);
     if(this.trigger||this.menu?.auto)this.syncEmoji();
     if(this.menu&&this.pop.contains(this.doc.activeElement)){
       if(this.menu.view.dom.isConnected&&this.menu.view.state.doc===this.menu.doc)return;
@@ -391,6 +393,7 @@ class Bar {
   }
   unmount(){
     this.live=false;this.popScope();this.hide();
+    this.dock?.destroy();this.dock=null;
     this.events?.abort();if(this.frame)this.win.cancelAnimationFrame(this.frame);
     this.frame=null;this.marks=this.hidden=Decoration.none;
     for(const el of [this.fixed,this.bubble,this.pop])el?.remove();

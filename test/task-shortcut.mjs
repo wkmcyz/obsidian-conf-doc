@@ -22,7 +22,7 @@ export async function testTaskShortcut(page){
   await press('Meta+l');
   assert.equal(await read(),checked,'Cmd+L must reach the focused cell before the host command');
   assert.deepEqual(await counts(),[0,1]);
-  assert.equal(await grid.locator('.dtf-count').innerText(),'2 / 3 完成');
+  await page.locator('.dtf-tablebar .dtf-count').filter({hasText:'2 / 3 完成'}).waitFor();
   assert.equal(await edit.evaluate(el=>window.cellView(el).state.selection.main.head),pos);
   await press('Meta+l');assert.equal(await read(),note);
   await edit.evaluate(el=>window.cellView(el).dispatch({selection:{anchor:0}}));

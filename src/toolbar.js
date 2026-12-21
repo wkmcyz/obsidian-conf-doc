@@ -1,3 +1,4 @@
+import {TableToolbar} from './table-toolbar.js';
 import {ToolbarDock} from './toolbar-dock.js';
 import {EmojiPicker,insertEmoji,trackTrigger,triggerAt} from './emoji-picker.js';
 import {writeLink,linkTarget} from './links.js';
@@ -101,7 +102,12 @@ class Bar {
     };
     this.fixed=root('dtf-fixed');buildBar(this.fixed);
     this.fixed.hidden=!plugin.prefs.pinned;
-    this.dock=new ToolbarDock(view,this.fixed,()=>this.schedule());
+    this.tableBar=new TableToolbar(root('dtf-tablebar'),view,(grid,op,button)=>{
+      if(!this.live||grid!==this.currentGrid()||!plugin.prefs.toolbar)return;
+      if(this.menu)this.close(true);
+      if(grid===this.currentGrid())grid.run(op,button);
+    });
+    this.dock=new ToolbarDock(view,this.fixed,this.tableBar.root,()=>this.schedule());
     this.bubble=root('dtf-floating',doc.body);buildBar(this.bubble,true);
     this.pop=root('dtf-pop',doc.body);
     // Form fields own copy, paste, undo and typing while the link dialog
@@ -184,7 +190,7 @@ class Bar {
     },true);
     this.syncScope();this.schedule();
   }
-  owns(el){return this.fixed.contains(el)||this.bubble.contains(el)||this.pop.contains(el);}
+  owns(el){return this.fixed.contains(el)||this.tableBar.root.contains(el)||this.bubble.contains(el)||this.pop.contains(el);}
   popScope(){
     if(this.scope)this.plugin.app.keymap.popScope(this.scope);
     this.scope=null;
@@ -209,6 +215,12 @@ class Bar {
       return false;
     });
     app.keymap.pushScope(this.scope);
+  }
+  currentGrid(){
+    const active=this.doc.activeElement;
+    const grid=this.pop.contains(active)?this.menu?.grid:gridFor(active);
+    if(grid?.active&&!grid.dead&&this.view.dom.contains(grid.root))return grid;
+    return null;
   }
   target(){
     const active=this.doc.activeElement,grid=gridFor(active);
@@ -282,15 +294,20 @@ class Bar {
     this.fixed.hidden=!this.plugin.prefs.pinned;
     this.dock.update(!this.fixed.hidden&&this.plugin.prefs.toolbarInHeader);
     if(this.trigger||this.menu?.auto)this.syncEmoji();
-    if(this.menu&&this.pop.contains(this.doc.activeElement)){
-      if(this.menu.view.dom.isConnected&&this.menu.view.state.doc===this.menu.doc)return;
-      this.close();
-    }
-    const t=this.target();
-    if(this.menu&&!this.valid(t)&&!this.composingEmoji)this.close();
+    // A search or link field temporarily owns focus on behalf of the cell.
+    if(this.menu&&this.pop.contains(this.doc.activeElement)&&
+      (!this.menu.view.dom.isConnected||this.menu.view.state.doc!==this.menu.doc))this.close();
+    const inForm=this.menu&&this.pop.contains(this.doc.activeElement);
+    const t=inForm?this.menu:this.target();
+    if(this.menu&&!inForm&&!this.valid(t)&&!this.composingEmoji)this.close();
     const sel=t?.view?.state.selection.main;
+    const grid=this.currentGrid();
     const line=sel?t.view.state.doc.lineAt(sel.from):null;
-    const state=line?context(line.text,sel.from-line.from):{level:0};
+    const state=line?context(line.text,sel.from-line.from):
+      grid&&!grid.multi?context(grid.value.split('\n')[0],0):{level:0};
+    // Do not move the content under an in-progress click or drag.
+    if(!this.dragging)this.tableBar.update(this.plugin.prefs.toolbar?grid:null,state,this.plugin.prefs.pinned);
+    if(inForm)return;
     if(!this.fixed.hidden)drawBar(this.fixed,state,!!t?.grid,!t,this.plugin.prefs);
     this.bubble.hidden=true;
     if(!t?.grid||!sel||sel.empty||this.dragging||!this.plugin.prefs.floating||t.view.composing)return;
@@ -394,6 +411,7 @@ class Bar {
   unmount(){
     this.live=false;this.popScope();this.hide();
     this.dock?.destroy();this.dock=null;
+    this.tableBar?.destroy();
     this.events?.abort();if(this.frame)this.win.cancelAnimationFrame(this.frame);
     this.frame=null;this.marks=this.hidden=Decoration.none;
     for(const el of [this.fixed,this.bubble,this.pop])el?.remove();

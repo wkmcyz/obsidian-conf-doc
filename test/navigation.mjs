@@ -7,6 +7,8 @@ page.setDefaultTimeout(3200);
 const frames=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>r())))));
 const bar=page.locator('main .view-header>.dtf-fixed');
 const home=page.locator('#editor>.cm-editor>.dtf-fixed');
+const tableRow=page.locator('#editor>.cm-editor>.dtf-tablebar');
+const cell=page.locator('main .dtf-cell[data-r="1"][data-c="1"]');
 const left=page.locator('main .view-header-left');
 const title=page.locator('main .view-header-title-container');
 const right=page.locator('main .view-actions');
@@ -66,9 +68,16 @@ try{
   }
   await tool('bold').click();
   assert.equal(await text(),note.replace('draft','**draft**'));
-  await page.locator('.dtf-cell[data-r="1"][data-c="1"]').click();
+  assert.ok(await tableRow.isHidden());
+  const y=(await cell.boundingBox()).y;
+  await cell.click();await tableRow.waitFor();await frames();
+  const [nav,tools,scroller]=await Promise.all([bar,tableRow,page.locator('#editor>.cm-editor>.cm-scroller')].map(el=>el.boundingBox()));
+  assert.ok(nav.y+nav.height<=tools.y+1&&tools.y+tools.height<=scroller.y+1);
+  if(process.env.OBSIDIAN_CSS)assert.ok(Math.abs((await cell.boundingBox()).y-y)<1,'use the note margin for the second row');
   await page.keyboard.press('End');await tool('emoji').click();
-  await page.locator('.dtf-emoji-search').fill('rocket');await page.keyboard.press('Enter');
+  await page.locator('.dtf-emoji-search').fill('rocket');await frames();
+  assert.ok(await tableRow.isVisible(),'emoji search keeps its table selection');
+  await page.keyboard.press('Enter');
   assert.ok((await text()).includes('cover🚀'));
   await page.keyboard.press('Escape');
   await right.locator('[title="book-open"]').click();
@@ -77,6 +86,7 @@ try{
   assert.equal(await page.evaluate(()=>window.clicked),'arrow-left');
   await page.evaluate(()=>{document.querySelector('main .view-header-title').textContent='Project '.repeat(50);view.focus();});
   await size(540);await checkRow(true);
+  assert.ok(await tableRow.isHidden());
   if(process.env.NAV_PREVIEW){
     await page.mouse.move(90,20);await page.waitForTimeout(240);
     await page.screenshot({path:process.env.NAV_PREVIEW.replace('.png','-narrow.png'),clip:{x:0,y:0,width:540,height:70}});
@@ -87,7 +97,12 @@ try{
   assert.ok(await bar.locator('.dtf-actions').evaluate(s=>s.scrollLeft>0&&s.scrollWidth-s.clientWidth-s.scrollLeft<=1));
   await tool('status').click();await page.locator('.dtf-pop[data-kind=status]').waitFor();await page.keyboard.press('Escape');
   await size(360);await checkRow(true);
+  await cell.click();await tableRow.waitFor();
+  assert.ok(await tableRow.locator('.dtf-count').isHidden());
+  assert.ok(await tableRow.evaluate(e=>e.scrollWidth<=e.clientWidth));
   await size(300);await home.waitFor();
+  assert.ok(await tableRow.evaluate(e=>e.previousElementSibling.matches('.dtf-fixed')));
+  await page.evaluate(()=>view.focus());await frames();
   assert.equal(await bar.count(),0);
   await size(1445);await checkRow(false);
   await pref('toolbarInHeader',false);
@@ -108,6 +123,7 @@ try{
   await frames();await checkRow(false);
 
   // Two Markdown panes in the same document must each keep their own bar.
+  await cell.click();await tableRow.waitFor();
   const first=await text();
   await page.evaluate(()=>{
     const pane=document.createElement('section');pane.className='workspace-leaf-content';pane.dataset.type='markdown';
@@ -120,6 +136,7 @@ try{
   });
   await frames();
   assert.equal(await page.locator('section .view-header>.dtf-fixed').count(),1);
+  assert.equal(await page.locator('.dtf-tablebar:visible').count(),0,'switching panes hides the previous grid');
   assert.equal(await bar.count(),1);
   await page.locator('section .view-header [data-action=bold]').click();
   assert.ok(await page.evaluate(()=>otherView.state.doc.toString().startsWith('**Launch**')));
@@ -129,6 +146,10 @@ try{
   await page.evaluate(()=>setLive(true));await frames();await checkRow(false);
   await page.evaluate(()=>setPlugin(false));await frames();
   assert.equal(await page.locator('.dtf-fixed,.dtf-has-toolbar').count(),0);
+  if(process.env.TABLE_PREVIEW){
+    const {previewTable}=await import('./table-preview.mjs');
+    await previewTable(page,process.env.TABLE_PREVIEW);
+  }
   assert.deepEqual(errors,[]);
   console.log('PASS navigation row, narrow panes, selections, header replacement, settings, split views and cleanup');
 }finally{await browser.close();}

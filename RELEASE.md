@@ -1,12 +1,10 @@
-## ConfDoc 3.2.1
+## ConfDoc 3.2.2
 
-Formatting tools now share the navigation row in desktop Live Preview. The note title and view controls remain available. In narrower panes, use the small arrows or scroll horizontally to reach the remaining tools.
+Select or edit a table cell to show table actions just below the formatting toolbar. Switch tables to see the current table’s controls and task count. Return to the note body to hide the row. In narrow panes the labels and progress count collapse to make room for actions.
 
-When the header is hidden or the pane is too narrow, the toolbar returns to the top of the editor. To keep a separate toolbar, turn off **Show formatting tools in the navigation bar** under **Settings → ConfDoc**.
+选中或编辑单元格时，表格操作会出现在顶部格式栏下方。切换表格时，按钮和待办进度跟随当前表格。回到正文时自动收起。窄分屏会优先保留操作图标，逐步隐藏文字标签和进度。
 
-格式栏现在与后退、前进和阅读按钮共用一行。窄分屏可以用小箭头、触控板或滚轮横向滚动。要恢复原来的两行布局，在「设置 → ConfDoc」关闭「格式栏与导航栏同行」。
-
-**Manual installation** — Extract `conf-doc-3.2.1.zip` into your vault's `.obsidian/plugins/` directory. Reload Obsidian and enable ConfDoc. GitHub's source archives contain the project files.
+**Manual installation** — Extract `conf-doc-3.2.2.zip` into your vault's `.obsidian/plugins/` directory. Reload Obsidian and enable ConfDoc. GitHub's source archives contain the project files.
 
 **Existing local installations** — Disable `doc-table-flow` first. ConfDoc preserves its table layout comments. Copy your settings file if needed and reassign plugin hotkeys under the new name. See the [upgrade guide](https://github.com/wkmcyz/obsidian-conf-doc#install).
 

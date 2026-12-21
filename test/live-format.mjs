@@ -63,8 +63,8 @@ export async function testLiveFormat(page) {
   await press('Home');await press('Backspace');
   assert.equal(await edit.locator('.cm-line').last().innerText(),'设计');
   await press(mod+'+z');await visible([false,false]);
-  await page.locator('.dtf-tools [data-op="task"]').click();await visible([false]);
-  await page.locator('.dtf-tools [data-op="task"]').click();await visible([false,false]);
+  await page.locator('.dtf-fixed [data-action="task"]').click();await visible([false]);
+  await page.locator('.dtf-fixed [data-action="task"]').click();await visible([false,false]);
   await setup('| 分组 | 待办 |\n| --- | --- |\n| App | - [ ] |');
   await cell.click();await type('确认');
   await visible([false]);assert.ok((await read()).endsWith('| - [ ] 确认 |'));

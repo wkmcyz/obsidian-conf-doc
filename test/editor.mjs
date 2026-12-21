@@ -112,7 +112,7 @@ export async function testEditor(page){
   await page.evaluate(()=>{plugin.prefs.pinned=true;plugin.prefs.floating=true;for(const b of plugin.bars.values())b.refresh();});
   await wait();assert.ok(await fixed.isVisible());assert.ok(await floating.isHidden());
   for(const inner of [false,true]){
-    await setup();if(inner)await cell.click();
+    await setup();if(inner){await cell.click();await page.locator('.dtf-tablebar').waitFor();}
     const [x1,y1,x2]=await page.evaluate(inner=>{
       const ed=inner?window.cellView(document.querySelector('.dtf-input')):view;
       const a=ed.state.doc.toString().indexOf('本周');

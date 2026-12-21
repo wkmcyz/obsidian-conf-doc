@@ -1,19 +1,11 @@
-import {tr as t,keys} from './language.js';
+import {tr as t} from './language.js';
 import {cellScope} from './shortcuts.js';
 import {Menu,Platform} from 'obsidian';
 import {mutate,merge,unmerge} from './model.js';
-import {lineLead,matchTask} from './lists.js';
+import {matchTask} from './lists.js';
 import {openCell,listEdit,replaceCell,restoreCell} from './cell-editor.js';
-import {add,icon,button,palette,renderCell,clickPosition} from './dom.js';
+import {add,button,palette,renderCell,clickPosition} from './dom.js';
 
-const tools=[
-  ['task','list-checks',keys(t("添加或移除待办 · ⌘L 切换完成状态","Add or remove task · ⌘L to toggle completion")),t("待办","Task")],
-  ['bullet','list',t("无序列表","Bullet list")],['number','list-ordered',t("有序列表","Numbered list")],null,
-  ['row','rows-3',keys(t("在下方插行 · ⌘⌥↓","Insert row below · ⌘⌥↓")),t("加行","Add row")],['col','columns-3',keys(t("在右侧插列 · ⌘⌥→","Insert column right · ⌘⌥→")),t("加列","Add column")],null,
-  ['delrow','rows-3',t("删除本行","Delete row"),t("删除本行","Delete row")],['delcol','columns-3',t("删除本列","Delete column"),t("删除本列","Delete column")],null,
-  ['merge','combine',t("合并选区","Merge cells")],['color','paint-bucket',t("单元格底色","Cell background")],
-  ['align','align-left',t("列对齐","Column alignment")],['more','ellipsis',t("更多操作 · Shift + F10","More actions · Shift + F10")]
-];
 const directions={ArrowUp:'above',ArrowDown:'row',ArrowLeft:'left',ArrowRight:'col'};
 const clamp=(n,max)=>Math.max(0,Math.min(max,n));
 const coord=(r,c)=>r+':'+c;
@@ -32,22 +24,13 @@ export class Grid {
     this.root.setAttribute('aria-label',t("可编辑表格","Editable table"));
     this.a=this.b={r:model.cells.length>1?1:0,c:0};
     this.active=false;
-    const header=add(this.root,'div','dtf-head');
-    this.tools=add(header,'div','dtf-tools');
-    this.tools.setAttribute('role','toolbar');this.tools.setAttribute('aria-label',t("表格操作","Table actions"));
-    this.buttons={};
-    for(const tool of tools){
-      if(!tool){add(this.tools,'i');continue;}
-      const [id,img,title,text]=tool;
-      this.buttons[id]=button(this.tools,id,img,title,'dtf-btn',text);
-    }
-    this.counter=add(header,'div','dtf-count');
     this.scroll=add(this.root,'div','dtf-scroll');
     this.draw();
     this.listen();
   }
   get rows(){return this.m.cells.length;}
   get cols(){return this.m.align.length;}
+  get split(){return !this.multi&&!!this.cell()?.classList.contains('dtf-merged');}
   get multi(){return !at(this.a,this.b);}
   get rect(){
     const {a,b}=this;
@@ -103,22 +86,12 @@ export class Grid {
     }
     if(!this.cell())this.a=this.b={r:0,c:0};
     this.scroll.scrollLeft=x;
-    this.paint();this.progress();
+    this.paint();
   }
   widths(sizes) {
     const total=sizes.reduce((n,w)=>n+(w||112),20);
     this.table.style.width=sizes.every(Boolean)?total+'px':'max(100%, '+total+'px)';
     this.sizes.forEach((el,i)=>el.style.width=sizes[i]?sizes[i]+'px':'');
-  }
-  progress() {
-    let count=0,done=0;
-    for(const row of this.m.cells)for(const value of row){
-      if(!value.includes('['))continue;
-      for(const line of value.split('\n')){const t=matchTask(line);if(t){count++;if(t.checked)done++;}}
-    }
-    this.counter.hidden=!count;
-    this.counter.textContent=done+' / '+count+t(" 完成"," done");
-    this.counter.style.setProperty('--ratio',(count?done/count*100:0)+'%');
   }
   canDelete(axis) {
     const index=this.a[axis];
@@ -134,7 +107,6 @@ export class Grid {
   paint(){
     const [r,c,y,x]=this.rect;
     this.root.classList.toggle('dtf-active',this.active);
-    this.tools.hidden=!this.plugin.prefs.toolbar;
     for(const el of this.scroll.querySelectorAll('.dtf-picked,.dtf-cursor'))
       el.classList.remove('dtf-picked','dtf-cursor');
     if(this.active) {
@@ -142,24 +114,7 @@ export class Grid {
         this.cells.get(coord(i,j))?.classList.add('dtf-picked');
       this.cell()?.classList.add('dtf-cursor');
     }
-    const merged=this.cell()?.classList.contains('dtf-merged')&&!this.multi;
-    const btn=this.buttons.merge;
-    if(this.split!==merged){
-      icon(btn,merged?'split':'combine',merged?t("拆分单元格","Split cell"):t("合并选区","Merge cells"));
-      this.split=merged;
-    }
-    btn.disabled=!merged && !this.multi;
-    this.buttons.delrow.disabled=!this.active||!this.canDelete('r');
-    this.buttons.delcol.disabled=!this.active||!this.canDelete('c');
-    for(const id of ['task','bullet','number'])this.buttons[id].disabled=this.multi;
-    this.listButtons();this.host.refresh();
-  }
-  listButtons() {
-    const state=this.input?.state;
-    const line=state?state.doc.lineAt(state.selection.main.head).text:this.value.split("\n")[0];
-    const t=!!matchTask(line),body=line.slice(lineLead(line).length);
-    for(const [id,on] of [['task',t],['bullet',!t&&/^[-+*]\s/.test(body)],['number',/^\d+[.)]\s/.test(body)]])
-      this.buttons[id].setAttribute('aria-pressed',String(this.active&&!this.multi&&on));
+    this.host.refresh();
   }
   focus(){this.root.focus({preventScroll:true});}
   pick(pos,extend=false,scroll=false) {
@@ -182,7 +137,7 @@ export class Grid {
     const {r,c}=this.a;
     cells[r]=cells[r].slice();cells[r][c]=value;
     if(!this.commit({...this.m,cells},type))return false;
-    this.progress();this.listButtons();
+    this.host.refresh();
     return true;
   }
   write() {
@@ -427,16 +382,11 @@ export class Grid {
   }
   listen() {
     const root=this.root;
-    for(const [op,axis] of [['delrow','r'],['delcol','c']]){
-      const btn=this.buttons[op];
-      btn.addEventListener('pointerenter',()=>this.previewDelete(axis));
-      btn.addEventListener('pointerleave',()=>this.previewDelete());
-    }
     root.addEventListener('keydown',e=>{
       // The nested editor processes its own keymap before the outer note.
       if(this.input?.dom.contains(e.target))e.stopPropagation();else this.key(e);
     });
-    root.addEventListener('keyup',e=>{e.stopPropagation();if(this.input)this.listButtons();});
+    root.addEventListener('keyup',e=>e.stopPropagation());
     root.addEventListener('copy',e=>{
       e.stopPropagation();
       if(this.input||!this.active||!e.clipboardData)return;
@@ -490,7 +440,7 @@ export class Grid {
       if(btn){
         ev.preventDefault();
         const op=btn.dataset.op;
-        if(btn.disabled || ((op==='delrow'||op==='delcol') && ev.detail>1))return;
+        if(btn.disabled)return;
         this.run(op,btn);return;
       }
       const cell=el.closest('.dtf-cell');
@@ -543,7 +493,7 @@ export class Grid {
   destroy(){
     this.leaveScope();
     this.observer?.disconnect();
-    this.dead=true;
+    this.dead=true;this.host.refresh();
     this.input?.destroy();this.input=null;
   }
 }

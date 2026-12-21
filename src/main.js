@@ -69,7 +69,7 @@ const preferences=[
   ['singleClick',t("单击编辑","Single-click editing"),t("关闭后双击或按 Enter 进入编辑。","When off, double-click or press Enter to start editing.")],
   ['taskOnShift',t("Shift + Enter 继续待办","Continue tasks with Shift + Enter"),t("关闭后 Shift + Enter 只换行。Enter 始终续写列表。","When off, Shift + Enter inserts a line break. Enter still continues lists.")],
   ['tabEdit',t("Tab 后继续编辑","Keep editing after Tab"),t("移动到相邻单元格时直接开始输入。","Type immediately after moving to another cell.")],
-  ['toolbar',t("显示表格工具栏","Table toolbar"),t("关闭后仍可使用快捷键和右键菜单。","Keyboard shortcuts and the context menu remain available when hidden.")]
+  ['toolbar',t("显示表格工具栏","Table toolbar"),t("在表格内编辑或选择时，在顶部显示表格操作和待办进度。关闭后仍可使用快捷键和右键菜单。","Show table actions and task progress at the top while editing or selecting cells. Shortcuts and the context menu still work when hidden.")]
 ];
 
 class Preferences extends PluginSettingTab {
@@ -84,9 +84,6 @@ class Preferences extends PluginSettingTab {
     if(typeof on!=='boolean'||!preferences.some(([id])=>id===key))return;
     this.plugin.prefs[key]=on;
     for(const bar of this.plugin.bars.values())bar.refresh();
-    if(key==='toolbar')this.app.workspace.iterateAllLeaves?.(leaf=>{
-      for(const el of leaf.view?.containerEl?.querySelectorAll('.dtf-root .dtf-tools')||[])el.hidden=!on;
-    });
     await this.plugin.savePrefs();
   }
   // Hosts before 1.13 use the imperative settings tab.

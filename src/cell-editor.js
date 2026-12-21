@@ -176,7 +176,6 @@ export function openCell(grid,cell,caret) {
         if(grid.dead||grid.input!==update.view)return;
         if(update.docChanged)grid.write();
         if(update.docChanged||update.selectionSet)grid.host.trackEmoji(update);
-        if(update.selectionSet)grid.listButtons();
         if(update.docChanged||update.selectionSet||update.focusChanged)grid.host.refresh();
         if(update.docChanged||update.geometryChanged)grid.host.measure();
       })

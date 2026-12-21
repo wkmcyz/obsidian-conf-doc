@@ -14,7 +14,8 @@ function markdownPane(editor){
 }
 
 export class ToolbarDock {
-  constructor(view,bar,schedule){
+  constructor(view,bar,below,schedule){
+    this.below=below;
     this.view=view;
     this.bar=bar;
     this.strip=bar.querySelector('.dtf-actions');
@@ -44,8 +45,7 @@ export class ToolbarDock {
     };
   }
   home(){
-    const {dom,scrollDOM}=this.view;
-    dom.insertBefore(this.bar,scrollDOM.parentElement===dom?scrollDOM:dom.firstChild);
+    this.view.dom.insertBefore(this.bar,this.below);
   }
   observe(pane,header){
     if(this.pane===pane&&this.header===header)return;

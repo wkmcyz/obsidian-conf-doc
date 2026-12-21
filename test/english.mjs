@@ -35,7 +35,7 @@ try {
   assert.match(await page.evaluate(()=>docText()),/dtf-status-blue">In progress<\/span>/);
   await page.locator('.dtf-cell[data-r="1"][data-c="1"]').click();
   assert.equal(await page.locator('.dtf-input').getAttribute('aria-label'),'Row 2, column 2');
-  assert.ok(await page.getByRole('button',{name:'Delete row',exact:true}).isVisible());
+  await page.getByRole('button',{name:'Delete row',exact:true}).waitFor();
   await page.evaluate(async()=>{
     await setup('');view.focus();commands.groups.editorCallback(editor);
   });

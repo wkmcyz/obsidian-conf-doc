@@ -20,7 +20,9 @@ Try the editor on a copy of a note first. If another extension replaces Markdown
 
 ## Toolbar position
 
-Formatting tools share the navigation row with the back and forward buttons, note title and view controls. In narrow panes, scroll the tools using the chevrons, mouse wheel or trackpad. When the navigation bar is hidden or too small, the toolbar returns to its own row. To always keep two rows, turn off **Show formatting tools in the navigation bar** in **Settings → ConfDoc**.
+Formatting tools share the navigation row with the back and forward buttons, note title and view controls. In narrow panes, scroll the tools using the chevrons, mouse wheel or trackpad. When the navigation bar is hidden or too small, the toolbar returns to its own row. To give formatting tools their own row, turn off **Show formatting tools in the navigation bar** in **Settings → ConfDoc**.
+
+Select or edit a cell to show a second row of tools for that table. Insert or delete rows and columns, merge or split cells, set a background color or align columns. The row shows task progress when space permits. It disappears when you return to a paragraph or leave the pane. If the formatting toolbar is off, the table row also includes task and list buttons.
 
 ## Insert emoji
 

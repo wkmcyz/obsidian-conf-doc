@@ -1,3 +1,4 @@
+import {testTableToolbar} from './table-toolbar.mjs';
 import {testEmoji} from './emoji.mjs';
 import {testVisibleSpans} from './visible-spans.mjs';
 import {testSplitColors} from './split-colors.mjs';
@@ -35,6 +36,8 @@ try{
   if(process.env.OBSIDIAN_CSS)await page.evaluate(css=>{
     const tag=document.createElement('style');tag.textContent=css;document.head.prepend(tag);document.body.classList.add('is-mac','is-desktop');
   },await readFile(process.env.OBSIDIAN_CSS,'utf8'));
+  await testTableToolbar(page);await noErrors();
+  console.log('PASS contextual table controls, multiple grids, progress, focus, scroll anchoring and settings');
   await testVisibleSpans(page);await noErrors();
   console.log('PASS HTML colors across selection changes, native Live Preview, existing notes and reload');
   await testEmoji(page);await noErrors();
@@ -54,10 +57,10 @@ try{
   await setup();await has('.dtf-root',1);await has('.mock-native',0);
   await cell(3,1).locator('.dtf-box').first().click();
   assert.equal((await model()).cells[3][1],'- [x] 小红书账号\n- [x] 交稿');
-  assert.equal(await page.locator('.dtf-count').innerText(),'2 / 2 完成');
+  await page.locator('.dtf-tablebar .dtf-count').filter({hasText:'2 / 2 完成'}).waitFor();
   await cell(3,1).locator('.dtf-box').last().click();
   assert.equal((await model()).cells[3][1],'- [x] 小红书账号\n- [ ] 交稿');
-  await cell(1,1).click();await tool('task').click();
+  await cell(1,1).click();await page.locator('.dtf-fixed [data-action=task]').click();
   await page.keyboard.insertText('文档 | 设计');await press('Enter');
   await page.keyboard.insertText('[[参考|链接]]');await press('Escape');
   const saved=await doc();
@@ -96,8 +99,8 @@ try{
 
   await setup();
   const delRow=tool('delrow'),delCol=tool('delcol');
-  assert.ok(await delRow.isDisabled() && await delCol.isDisabled(),'No deletion before selecting a cell');
-  await cell(0,1).click();
+  assert.ok(await delRow.isHidden() && await delCol.isHidden(),'No deletion before selecting a cell');
+  await cell(0,1).click();await delRow.waitFor();
   assert.ok(await delRow.isDisabled(),'Header row protected');
   await cell(2,1).click();await page.keyboard.insertText('保留的草稿');
   const draft=await doc(), before=(await model()).cells;
@@ -115,15 +118,15 @@ try{
   assert.deepEqual((await model()).cells,before.map(row=>[row[0],row[2]]));
   await press(mod+'+z');assert.equal(await doc(),draft);
   await setup('| 项目 |\n| --- |\n| 运营 |');
-  await cell(1,0).click();
+  await cell(1,0).click();await delCol.waitFor();
   assert.ok(await delCol.isDisabled(),'Last column protected');
   await noErrors();console.log('PASS toolbar deletion, undo including draft, header and last column guards');
 
   await setup();
   await cell(1,0).click();await cell(2,1).click({modifiers:['Shift']});await tool('merge').click();
   await has('.dtf-cell',9);assert.deepEqual((await model()).merges,[{r:1,c:0,rs:2,cs:2}]);
-  await cell(2,2).click();assert.ok(await delRow.isDisabled(),'Row intersects merge');
-  await cell(3,1).click();assert.ok(await delCol.isDisabled(),'Column intersects merge');
+  await cell(2,2).click();await page.locator('.dtf-tools [data-op=delrow]:disabled').waitFor(); // Row intersects merge.
+  await cell(3,1).click();await page.locator('.dtf-tools [data-op=delcol]:disabled').waitFor(); // Column intersects merge.
   await has('.mock-native',0);
   await setup(await doc());await has('.dtf-cell',9);
   await cell(1,0).click();await tool('merge').click();
@@ -137,6 +140,7 @@ try{
   await setup();
   await drag(page.locator('[data-op="moveRow"]').first(),cell(3,1));
   assert.deepEqual((await model()).cells.slice(1).map(r=>r[0]),['App','运营','后台']);
+  await page.locator('.dtf-tablebar').waitFor();
   await drag(page.locator('[data-op="moveCol"]').last(),cell(1,0));
   assert.deepEqual((await model()).cells[0],['备注','分组','待办']);
   const grip=cell(1,1).locator('.dtf-sizer'), w=(await cell(1,1).boundingBox()).width;

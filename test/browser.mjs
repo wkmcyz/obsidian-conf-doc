@@ -41,7 +41,7 @@ try{
   await testVisibleSpans(page);await noErrors();
   console.log('PASS HTML colors across selection changes, native Live Preview, existing notes and reload');
   await testEmoji(page);await noErrors();
-  console.log('PASS bilingual emoji, caret and manual search, cell tasks, IME, history, exclusions and persistence');
+  console.log('PASS emoji grid, four-way selection, tips, search, cell tasks, IME, history, exclusions and persistence');
   await testSplitColors(page);await noErrors();
   console.log('PASS split controls, body and cell selection UI, custom colors, persistence and undo');
   await testEditor(page);await noErrors();

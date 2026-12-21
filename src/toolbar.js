@@ -15,6 +15,7 @@ import {inlineTokens} from './inline.js';
 import {guardRich,decorateRich} from './rich-display.js';
 import {statusLabels,buildBar,drawBar,buildMenu,colorAction,menus,place} from './tools-ui.js';
 
+const emojiKeys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter'];
 const bodyActions=/^(?:heading-[0-6]|bold|italic|u|strike|highlight(?:-\w+)?|link|clear|quote|task|toggle|bullet|number|cycle|divider|table|fg|bg|status|emoji)$/;
 function blocked(state,field,from,to){
   const meta=state.field(field,false);
@@ -171,15 +172,15 @@ class Bar {
       if(ev.isComposing||ev.keyCode===229||m.view.compositionStarted||m.grid?.composing){
         // Keep the editor's Enter/arrow bindings out of candidate selection.
         // Allow the input method itself to perform its default action.
-        if(m.picker&&['Enter','Escape','ArrowDown','ArrowUp'].includes(ev.key))ev.stopPropagation();
+        if(m.picker&&(ev.key==='Escape'||emojiKeys.includes(ev.key)))ev.stopPropagation();
         return;
       }
       if(m.picker&&!ev.ctrlKey&&!ev.altKey&&!ev.metaKey&&!ev.shiftKey){
         if(ev.key==='Tab'){this.close(true);return;}
-        if(['ArrowUp','ArrowDown','Enter'].includes(ev.key)){
+        if(emojiKeys.includes(ev.key)&&(m.picker.items.length||ev.key==='Enter')){
           if(m.auto&&!this.valid(this.target())){this.close();return;}
           ev.preventDefault();ev.stopPropagation();
-          if(ev.key!=='Enter')m.picker.move(ev.key==='ArrowDown'?1:-1);
+          if(ev.key!=='Enter')m.picker.move(ev.key);
           else if(m.picker.items.length)this.act('emoji-pick');
           return;
         }
@@ -263,7 +264,7 @@ class Bar {
       this.showEmoji(t,null,range);
       if(!this.menu.picker.items.length){this.close();this.trigger={...range,noResults:true};return;}
     }
-    place(this.pop,rect,this.win,{pane:this.view.scrollDOM.getBoundingClientRect()});
+    this.menu.picker.place(rect,this.view.scrollDOM.getBoundingClientRect());
   }
   showEmoji(t,origin,range){
     const prior=this.menu?.auto?this.trigger:null;
@@ -281,7 +282,7 @@ class Bar {
       }
       origin?.setAttribute('aria-expanded','true');
       const rect=origin?.getBoundingClientRect()||t.view.coordsAtPos(sel.main.head)||t.view.dom.getBoundingClientRect();
-      place(this.pop,rect,this.win);
+      picker.place(rect);
       picker.input.focus({preventScroll:true});
     }
   }

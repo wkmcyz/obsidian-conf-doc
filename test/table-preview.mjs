@@ -34,4 +34,10 @@ export async function previewTable(page,dir){
   await tools.waitFor();
   await page.keyboard.press('End');
   await snap('table');
+  await page.keyboard.insertText(' :');
+  await page.locator('.dtf-emoji-tip').waitFor();
+  for(let i=0;i<6;i++)await page.keyboard.press('ArrowRight');
+  await snap('emoji-above');
+  for(let i=0;i<3;i++)await page.keyboard.press('ArrowDown');
+  await snap('emoji-below');
 }

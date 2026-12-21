@@ -135,22 +135,54 @@
 .cm-content .dtf-html-delimiter {display:none !important;}
 .dtf-inline-heading .dtf-syntax {color:var(--text-faint);}
 
-/* The same result list is used beside the caret and in the toolbar dialog. */
-.dtf-pop[data-kind=emoji] {width:310px;}
+/* A shared, scrollable emoji grid for the caret and toolbar pickers. */
+.dtf-pop[data-kind=emoji] {width:328px;padding:8px;overflow:visible;}
 .dtf-pop input.dtf-emoji-search {
   display:block;width:100%;height:32px;padding:5px 9px;margin:2px 0 4px;
   font-size:13px;color:var(--bar-fg);background:var(--bar-surface);
 }
+.dtf-emoji-heading {
+  display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 6px 8px;
+}
+.dtf-emoji-heading .dtf-pop-title {padding:0;}
+.dtf-emoji-keys {font-size:11px;color:var(--text-muted);white-space:nowrap;}
 .dtf-emoji-list {
-  max-height:min(238px,45vh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(34px,100%),1fr));
+  grid-auto-rows:36px;gap:2px;direction:ltr;
+  max-height:min(188px,var(--dtf-grid-room,188px));overflow:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-gutter:stable;
 }
 .dtf-pop button.dtf-emoji-option {
-  display:flex;align-items:center;justify-content:flex-start;width:100%;height:34px;
-  gap:9px;padding:0 9px;margin:0;box-shadow:none;background:none;
-  font:inherit;border:none;border-radius:6px;color:var(--bar-fg);cursor:pointer;
+  display:grid;place-items:center;width:100%;height:100%;min-width:0;
+  padding:0;margin:0;box-shadow:none;background:none;border:0;
+  font:inherit;border-radius:7px;color:var(--bar-fg);cursor:pointer;
 }
-.dtf-pop button.dtf-emoji-option[aria-selected=true] {background:var(--bar-soft);}
-.dtf-emoji-icon {flex:none;width:24px;text-align:center;font-size:19px;line-height:1.4;}
-.dtf-emoji-name,.dtf-emoji-code {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.dtf-emoji-code {margin-left:auto;max-width:49%;color:var(--text-muted);font-size:12px;}
+.dtf-pop button.dtf-emoji-option[aria-selected=true] {
+  background:color-mix(in srgb,var(--interactive-accent) 20%,transparent);
+  box-shadow:inset 0 0 0 1.5px var(--interactive-accent);
+}
+.dtf-emoji-icon,.dtf-emoji-preview {
+  font:22px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+}
+.dtf-emoji-tip {
+  --tip-bg:var(--background-secondary-alt,var(--bar-surface));
+  position:fixed;pointer-events:none;z-index:1;display:flex;align-items:center;
+  gap:8px;padding:7px 10px;border:1px solid var(--bar-line);border-radius:9px;
+  background:var(--tip-bg);box-shadow:0 2px 5px #0001,0 5px 16px #0002;
+  width:max-content;max-width:min(328px,100vw - 12px);overflow-wrap:anywhere;
+}
+.dtf-emoji-tip[hidden] {display:none;}
+.dtf-emoji-tip::before {
+  content:'';position:absolute;left:var(--dtf-pointer);top:-5px;width:8px;height:8px;
+  transform:translateX(-50%) rotate(45deg);background:var(--tip-bg);
+  border-top:1px solid var(--bar-line);border-left:1px solid var(--bar-line);
+}
+.dtf-emoji-tip.dtf-above::before {top:auto;bottom:-5px;transform:translateX(-50%) rotate(225deg);}
+.dtf-emoji-caption {display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;min-width:0;}
+.dtf-emoji-name {font-size:13px;font-weight:550;}
+.dtf-emoji-code {
+  font:12px/1.4 var(--font-monospace,monospace);color:var(--text-accent);
+  background:var(--bar-soft);border-radius:4px;padding:2px 5px;max-width:100%;
+}
+@media (max-width:310px) { .dtf-emoji-keys {display:none;} }
 .dtf-ui button[data-action=emoji][aria-expanded=true] {background:var(--bar-soft);color:var(--text-accent);}

@@ -45,6 +45,15 @@ try {
   await page.getByRole('combobox',{name:'Search emoji in English or Chinese'}).fill('火');
   await page.getByRole('option',{name:/fire .*:fire:/}).first().click();
   assert.equal(await page.evaluate(()=>docText()),'🔥');
+  // Short windows leave space for the tooltip outside the result grid.
+  await page.setViewportSize({width:270,height:300});
+  await page.addStyleTag({content:'#editor{margin:0 auto}'});
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
+  await fixed.getByRole('button',{name:'Insert emoji',exact:true}).click();
+  const tip=page.getByRole('tooltip'),picker=page.locator('.dtf-pop[data-kind=emoji]');
+  const [a,b]=await Promise.all([tip.boundingBox(),picker.boundingBox()]);
+  assert.ok(a.y>=0&&a.y+a.height<=300&&a.y>=b.y+b.height);
+  await page.keyboard.press('Escape');assert.ok(await picker.isHidden());
   assert.deepEqual(errors,[]);
   console.log('PASS English toolbar, grouped tasks, IDs, setting definitions and fallback');
 }finally{await browser.close();}

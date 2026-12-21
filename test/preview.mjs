@@ -62,9 +62,11 @@ for(const [lang,data] of Object.entries(examples)){
     if(lang==='zh'){
       await page.keyboard.press('ArrowRight');
       await page.keyboard.press('End');
-      await page.keyboard.insertText(' :火');
+      await page.keyboard.insertText(' :');
       await page.locator('.dtf-emoji-list').waitFor({timeout:2000});
-      assert.equal(await page.locator('.dtf-emoji-option[aria-selected=true] .dtf-emoji-icon').innerText(),'🔥');
+      for(let i=0;i<6;i++)await page.keyboard.press('ArrowRight');
+      assert.equal(await page.locator('.dtf-emoji-option[aria-selected=true] .dtf-emoji-icon').innerText(),'🚀');
+      assert.equal(await page.locator('.dtf-emoji-tip .dtf-emoji-code').innerText(),':rocket:');
       await page.screenshot({path:'docs/emoji.png'});
       assert.deepEqual(errors,[]);
     }

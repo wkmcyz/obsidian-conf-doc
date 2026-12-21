@@ -26,7 +26,10 @@ Select or edit a cell to show a second row of tools for that table. Insert or de
 
 ## Insert emoji
 
-In a paragraph or a table cell, type `:` to see recent and popular emoji. Continue with a Chinese or English keyword such as `:火`, `:完成`, `:smile` or `:bug`. Use ↑ and ↓ to choose, then Enter to insert. You can also click a result. Esc keeps the text you typed. Undo restores the original query.
+In a paragraph or table cell, type `:` to open a grid of recent and popular emoji. Filter with a Chinese or English keyword such as `:火`, `:完成` or `:smile`.
+
+- Move with the four arrow keys or hover over an emoji. A tooltip above or below the grid shows its name and shortcode. For example, type `:rocket` and press Enter to insert 🚀.
+- Press **Enter** or click to insert. **Esc** closes the grid and keeps your text. Undo restores the original query.
 
 The smile button opens a searchable picker. To use only the button or a custom hotkey, turn off **Suggest emoji after a colon** in **Settings → ConfDoc**. Assign a hotkey to **ConfDoc → Insert emoji** under **Settings → Hotkeys**.
 

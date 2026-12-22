@@ -21,6 +21,8 @@ export async function testTableInteraction(page){
     return [+cell.dataset.r,+cell.dataset.c,doc.lineAt(selection.main.head).number,selection.main.head];
   });
   const expect=async(...p)=>assert.deepEqual((await pos())?.slice(0,p.length),p);
+  const body=async anchor=>assert.deepEqual(await page.evaluate(()=>
+    [document.activeElement===view.contentDOM,view.state.selection.main.head]),[true,anchor]);
   const caret=(anchor,head=anchor)=>page.evaluate(([anchor,head])=>
     cellView(document.activeElement).dispatch({selection:{anchor,head}}),[anchor,head]);
   const paste=(text,html)=>page.evaluate(([text,html])=>{
@@ -98,12 +100,14 @@ export async function testTableInteraction(page){
   await press('ArrowUp');await expect(1,1,2);
   await press('ArrowUp');await expect(1,1,1);
   await press('ArrowUp');await expect(0,1);
-  await press('ArrowUp');await expect(0,1);
+  await press('ArrowUp');await body(source.indexOf('|')-1);
+  await press('ArrowDown');await expect(0,1);
   await press('ArrowDown');await expect(1,1,1);
   await press('ArrowDown');await expect(1,1,2);
   await press('ArrowDown');await expect(2,1);
   await press('ArrowDown');await expect(3,1);
-  await press('ArrowDown');await expect(3,1);
+  await press('ArrowDown');await body(source.lastIndexOf('|')+2);
+  await press('ArrowUp');await expect(3,1);
   assert.equal(await doc(),source);
   await press('ArrowUp');await page.keyboard.insertText('新事项');
   assert.equal((await cells())[2][1],'新事项');

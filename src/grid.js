@@ -3,7 +3,8 @@ import {cellScope} from './shortcuts.js';
 import {Menu,Platform} from 'obsidian';
 import {mutate,merge,unmerge} from './model.js';
 import {matchTask} from './lists.js';
-import {openCell,listEdit,replaceCell,restoreCell,atHorizontalEdge,verticalGoal,landInCell} from './cell-editor.js';
+import {openCell,listEdit,replaceCell,restoreCell,atHorizontalEdge} from './cell-editor.js';
+import {verticalX,landOnLine} from './vertical.js';
 import {add,button,palette,renderCell,clickPosition} from './dom.js';
 
 const directions={ArrowUp:'above',ArrowDown:'row',ArrowLeft:'left',ArrowRight:'col'};
@@ -290,6 +291,21 @@ export class Grid {
       }
     }
   }
+  enterFromNote(down,x) {
+    const r=down?0:this.rows-1;
+    let c=this.colHandles.findIndex(col=>x<col.getBoundingClientRect().right);
+    if(c<0)c=this.cols-1;
+    this.moveToRow(r,c,down,false,x);
+  }
+  moveToRow(r,c,down,shift,x) {
+    const target=this.covered.get(coord(r,c))??{r,c};
+    this.pick({r:target.r,c:target.c},shift,true);
+    this.arrowLane={c};
+    if(x!=null){
+      this.start(down?0:undefined);
+      landOnLine(this.input,down,x);
+    }
+  }
   arrow(key,shift) {
     const vertical=key==='ArrowUp'||key==='ArrowDown';
     const forward=key==='ArrowDown'||key==='ArrowRight';
@@ -299,26 +315,22 @@ export class Grid {
     if(vertical){
       if(this.arrowLane?.c>=c&&this.arrowLane.c<c+cell.colSpan)c=this.arrowLane.c;
       r+=forward?cell.rowSpan:-1;
-    }else{
-      if(this.arrowLane?.r>=r&&this.arrowLane.r<r+cell.rowSpan)r=this.arrowLane.r;
-      c+=forward?cell.colSpan:-1;
+      const x=this.input?verticalX(this.input,forward):null;
+      if(this.input&&x==null)return false;
+      if(r<0||r>=this.rows){
+        if(shift||this.multi)return false;
+        this.finish();
+        this.host.leave(!forward,x??this.colHandles[c].getBoundingClientRect().left);
+      }else this.moveToRow(r,c,forward,shift,x);
+      return true;
     }
-    if(r<0||r>=this.rows||c<0||c>=this.cols)return false;
-    const editing=!!this.input;
-    let goal;
-    if(editing){
-      if(vertical){
-        goal=verticalGoal(this.input,forward);
-        if(goal==null)return false;
-      }else if(!atHorizontalEdge(this.input,forward))return false;
-    }
-    const target=this.covered.get(coord(r,c))??{r,c};
+    if(this.arrowLane?.r>=r&&this.arrowLane.r<r+cell.rowSpan)r=this.arrowLane.r;
+    c+=forward?cell.colSpan:-1;
+    if(c<0||c>=this.cols||this.input&&!atHorizontalEdge(this.input,forward))return false;
+    const editing=!!this.input,target=this.covered.get(coord(r,c))??{r,c};
     this.pick({r:target.r,c:target.c},shift,true);
-    this.arrowLane=vertical?{c}:{r};
-    if(editing){
-      this.start(forward?0:undefined);
-      if(vertical)landInCell(this.input,forward,goal);
-    }
+    this.arrowLane={r};
+    if(editing)this.start(forward?0:undefined);
     return true;
   }
   // Keep application shortcuts local to the grid for the lifetime of focus.

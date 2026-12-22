@@ -5,6 +5,7 @@ import {Annotation, StateField, Prec} from '@codemirror/state';
 import {Decoration, EditorView, WidgetType} from '@codemirror/view';
 import {findTables, serializeTable, parseTable} from './model.js';
 import {Grid} from './grid.js';
+import {verticalX,verticalCursor,landOnLine} from './vertical.js';
 
 // Widget positions are recomputed from the editor state. Never use a file path
 // or the last focused note to write back a table.
@@ -29,7 +30,7 @@ export function tables(plugin) {
         trackEmoji:update=>plugin.bars?.get(view)?.trackEmoji(update),
         action:id=>plugin.bars?.get(view)?.act(id),
         save: (m,type)=>save(view,id,grid,m,type),
-        leave: (before)=>leave(view,id,before),
+        leave: (before,x)=>leave(view,id,before,x),
         measure: ()=>view.requestMeasure(),
         history:forward=>{
           if((forward?redo:undo)(view) && !grid.root.isConnected)view.focus();
@@ -94,7 +95,8 @@ export function tables(plugin) {
     },
     provide:f=>[
       Prec.highest(EditorView.decorations.from(f,v=>v.decos)),
-      EditorView.atomicRanges.of(view=>view.state.field(f).decos)
+      EditorView.atomicRanges.of(view=>view.state.field(f).decos),
+      Prec.highest(EditorView.domEventHandlers({keydown:enterFromNote}))
     ]
   });
   function locate(view,id) {
@@ -127,13 +129,55 @@ export function tables(plugin) {
       return true;
     } finally {grid.pending=null;}
   }
-  function leave(view,id,before) {
+  function enter(view,entry,down,x) {
+    // Look up the mounted widget in this pane only, including after undo.
+    for(const root of view.contentDOM.querySelectorAll('.dtf-root')){
+      const grid=hosts.get(root);
+      if(grid?.id!==entry.id||grid.dead)continue;
+      grid.enterFromNote(down,x);
+      return true;
+    }
+    return false;
+  }
+  function enterFromNote(ev,view) {
+    if((ev.key!=='ArrowDown'&&ev.key!=='ArrowUp')||ev.target!==view.contentDOM||
+      ev.shiftKey||ev.altKey||ev.ctrlKey||ev.metaKey||ev.defaultPrevented||
+      ev.isComposing||ev.keyCode===229||!enabled(view.state))return false;
+    const {state}=view,down=ev.key==='ArrowDown',cur=state.selection.main;
+    if(!cur.empty||state.selection.ranges.length!==1||view.compositionStarted)return false;
+    const entries=state.field(field).entries;
+    if(!entries.length)return false;
+    // At the start or end of a newly opened file the note caret can sit
+    // directly on a replacement widget, with no adjacent text line.
+    const outer=down?entries[0]:entries.at(-1);
+    if(down?cur.head===0&&outer.from===0:cur.head===state.doc.length&&outer.to===cur.head)
+      return enter(view,outer,down,view.contentDOM.getBoundingClientRect().left);
+    const line=state.doc.lineAt(cur.head);
+    const entry=entries.find(e=>down?e.from===line.to+1:e.to===line.from-1);
+    if(!entry)return false;
+    const x=verticalX(view,down,line);
+    return x!=null&&enter(view,entry,down,x);
+  }
+  function leave(view,id,before,x) {
     const e=locate(view,id);
     if(!e)return;
     const edge=before?e.from:e.to, len=view.state.doc.length;
     const add=before?edge===0:edge===len;
     const pos=before?(add?0:edge-1):edge+1;
-    view.dispatch({changes:add?{from:edge,insert:'\n'}:undefined,selection:{anchor:pos},scrollIntoView:true});
+    if(x==null){
+      view.dispatch({changes:add?{from:edge,insert:'\n'}:undefined,selection:{anchor:pos},scrollIntoView:true});
+    }else{
+      if(add){
+        const goal=x-view.contentDOM.getBoundingClientRect().left;
+        // At a file boundary provide one editable line, just like explicit exit.
+        view.dispatch({changes:{from:edge,insert:'\n'},selection:verticalCursor(pos,!before,goal),
+          annotations:isolateHistory.of('full'),scrollIntoView:true});
+      }else{
+        const next=view.state.field(field).entries.find(t=>before?t.to===pos:t.from===pos);
+        if(next&&enter(view,next,!before,x))return;
+        landOnLine(view,!before,x,view.state.doc.lineAt(pos));
+      }
+    }
     view.focus();
   }
   return field;

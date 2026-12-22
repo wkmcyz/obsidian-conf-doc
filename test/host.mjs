@@ -274,7 +274,7 @@ function host(state, cm, keys, markdown, icons, createElement) {
     };
   }
 
-  window.setup = async (text, {live = true, readonly = false, native = true, nativeSpans = false, prefs} = {}) => {
+  window.setup = async (text, {live = true, readonly = false, native = true, nativeSpans = false, wrap = false, prefs} = {}) => {
     window.view?.destroy();
     window.plugin?.unload();
     document.querySelector(".mock-menu")?.remove();
@@ -316,7 +316,7 @@ function host(state, cm, keys, markdown, icons, createElement) {
     const view = window.view = new EditorView({parent, state:EditorState.create({
       doc:text, extensions: [
         editorLivePreviewField.init(() => live), EditorState.readOnly.of(readonly),
-        EditorView.editable.of(!readonly), markdown(), keys.history(),
+        EditorView.editable.of(!readonly), wrap ? EditorView.lineWrapping : [], markdown(), keys.history(),
         keymap.of([...keys.historyKeymap, ...keys.defaultKeymap]),
         native ? nativeField : [], nativeSpans ? [
           spanFocus,EditorView.focusChangeEffect.of((_state,on)=>focusEffect.of(on)),spanField

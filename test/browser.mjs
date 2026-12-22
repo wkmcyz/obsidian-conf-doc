@@ -1,3 +1,4 @@
+import {testTableBoundary} from './table-boundary.mjs';
 import {testTableInteraction} from './table-interaction.mjs';
 import {testTableToolbar} from './table-toolbar.mjs';
 import {testEmoji} from './emoji.mjs';
@@ -37,6 +38,8 @@ try{
   if(process.env.OBSIDIAN_CSS)await page.evaluate(css=>{
     const tag=document.createElement('style');tag.textContent=css;document.head.prepend(tag);document.body.classList.add('is-mac','is-desktop');
   },await readFile(process.env.OBSIDIAN_CSS,'utf8'));
+  await testTableBoundary(page);await noErrors();
+  console.log('PASS note/table arrow navigation, caret placement, document boundaries and undo');
   await testTableInteraction(page);await noErrors();
   console.log('PASS four-way cell navigation, wrapped lines, TSV and HTML paste, protected blocks and undo');
   await testTableToolbar(page);await noErrors();

@@ -1,3 +1,4 @@
+import {firstText} from './vertical.js';
 import {tr as t} from './language.js';
 import {EditorSelection,EditorState,Text,StateField,Prec,Transaction} from '@codemirror/state';
 import {Decoration,EditorView,WidgetType,keymap} from '@codemirror/view';
@@ -105,10 +106,6 @@ const display=StateField.define({
   ]
 });
 
-function firstText(line) {
-  const task=matchTask(line.text);
-  return task?line.to-task.text.length:line.from;
-}
 function caretInBody(doc,offset) {
   return Math.max(offset,firstText(doc.lineAt(offset)));
 }
@@ -143,31 +140,6 @@ export function atHorizontalEdge(view,right) {
     if(a===from&&b===to&&!mark.spec.widget)hidden=true;
   });
   return hidden;
-}
-
-// Leave vertical motion to CodeMirror until the caret reaches a visual edge.
-// A single logical line may occupy several rows in a narrow column.
-export function verticalGoal(view,down) {
-  const {doc,selection}=view.state,cur=selection.main;
-  if(!cur.empty||selection.ranges.length!==1||view.compositionStarted)return null;
-  const edge=down?doc.length:firstText(doc.line(1));
-  if(doc.lineAt(cur.head).number!==(down?doc.lines:1))return null;
-  const caret=view.coordsAtPos(cur.head,cur.assoc||(down?1:-1));
-  const end=view.coordsAtPos(edge,down?-1:1);
-  if(!caret||!end||caret.top>=end.bottom||caret.bottom<=end.top)return null;
-  return cur.goalColumn??(caret.left-view.contentDOM.getBoundingClientRect().left);
-}
-
-export function landInCell(view,down,goal) {
-  const {doc}=view.state,line=doc.line(down?1:doc.lines);
-  const edge=view.coordsAtPos(down?firstText(line):line.to,down?1:-1);
-  if(!edge)return;
-  const rect=view.contentDOM.getBoundingClientRect();
-  const x=Math.max(rect.left,Math.min(rect.left+goal,rect.right-1));
-  const pos=view.posAtCoords({x,y:(edge.top+edge.bottom)/2},false);
-  const head=Math.max(firstText(line),Math.min(pos,line.to));
-  const cursor=EditorSelection.cursor(head,down?-1:1,undefined,goal);
-  view.dispatch({selection:EditorSelection.create([cursor]),scrollIntoView:true,userEvent:'select'});
 }
 
 function prefixKey(ev,view) {

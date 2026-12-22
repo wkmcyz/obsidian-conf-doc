@@ -50,7 +50,8 @@ Type `/table` on an empty line and choose **Insert grouped checklist**. Click a 
 | Continue a list or checklist inside the cell | Enter. Shift + Enter also continues a task by default. Turn this off in settings for a plain line break. |
 | Toggle a task | Cmd + L on macOS, Ctrl + L on Windows or Linux by default. Custom bindings take precedence. |
 | Move left or right while editing | At the start of the cell, ← goes to the end of the cell on the left. At the end, → goes to the start of the cell on the right. Both stay in the same row. |
-| Move up or down while editing | ↑ or ↓ moves one visual line at a time. At the first or last line it enters the adjacent cell in the same column. |
+| Move up or down while editing | ↑ or ↓ moves one visual line at a time, then into the next cell in the same column. |
+| Move between the note and a table | ↓ above the table enters the header. ↑ below it enters the last row. Reverse direction at the edge to return to the note. If the table touches the start or end of the file, leaving on that side adds one editable line. |
 | Move to the next or previous cell | Tab or Shift + Tab |
 | Reorder a row or column | Drag its handle. Drag a column edge to resize it. |
 | Style text | Select text and use the top toolbar. A floating toolbar also appears inside cells. |

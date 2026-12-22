@@ -38,7 +38,7 @@ try{
     const tag=document.createElement('style');tag.textContent=css;document.head.prepend(tag);document.body.classList.add('is-mac','is-desktop');
   },await readFile(process.env.OBSIDIAN_CSS,'utf8'));
   await testTableInteraction(page);await noErrors();
-  console.log('PASS vertical navigation, wrapped lines, TSV and HTML paste, protected blocks and undo');
+  console.log('PASS four-way cell navigation, wrapped lines, TSV and HTML paste, protected blocks and undo');
   await testTableToolbar(page);await noErrors();
   console.log('PASS contextual table controls, multiple grids, progress, focus, scroll anchoring and settings');
   await testVisibleSpans(page);await noErrors();

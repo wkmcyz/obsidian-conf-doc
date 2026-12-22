@@ -1,7 +1,7 @@
 {
   "id": "conf-doc",
   "name": "ConfDoc",
-  "version": "3.2.4",
+  "version": "3.2.5",
   "minAppVersion": "1.8.7",
   "description": "Edit paragraphs and tables with one formatting toolbar. Apply text and background colors, manage multiline checklists, and drag rows and columns.",
   "author": "wkmcyz",

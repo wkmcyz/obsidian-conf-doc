@@ -32,6 +32,67 @@ export async function testTableInteraction(page){
     }));
   },[text,html]);
 
+  // Crossing a horizontal edge must keep editing active and never wrap to a new row.
+  await setup(source);
+  await cell(2,1).click();
+  await press('ArrowLeft');await expect(2,0,1,1);
+  await press('ArrowLeft');await expect(2,0,1,0);
+  await press('ArrowLeft');await expect(2,0,1,0);
+  await press('ArrowRight');await expect(2,0,1,1);
+  await press('ArrowRight');await expect(2,1,1,0);
+  await press('ArrowRight');await expect(2,2,1,0);
+  await press('ArrowRight');await press('ArrowRight');await expect(2,2,1,1);
+  assert.equal(await doc(),source);
+  await press('ArrowLeft');await press('ArrowLeft');await expect(2,1,1,0);
+  await page.keyboard.insertText('新任务');
+  assert.deepEqual((await cells())[2],['乙','新任务','乙']);
+  await press('ArrowRight');await expect(2,2,1,0);
+  await page.keyboard.insertText('备注');
+  assert.deepEqual((await cells())[2],['乙','新任务','备注乙']);
+
+  // A task starts after its marker. Internal line breaks stay inside the cell.
+  await setup(source);await cell(1,0).click();await press('End');
+  await press('ArrowRight');await expect(1,1,1,6);
+  await press('ArrowLeft');await expect(1,0,1,1);
+  await press('ArrowRight');await press('End');await expect(1,1,1,8);
+  await press('ArrowRight');await expect(1,1,2,15);
+  await press('ArrowLeft');await expect(1,1,1,8);
+  await caret(17);await press('ArrowRight');await expect(1,2,1,0);
+  await press('ArrowLeft');await expect(1,1,2,17);
+  assert.equal(await doc(),source);
+
+  await cell(3,1).click();await caret(0);
+  await press('Shift+ArrowLeft');await expect(3,1);
+  await caret(0,3);await press('ArrowRight');await expect(3,1);
+  await caret(3);
+  await page.evaluate(()=>document.activeElement.dispatchEvent(new KeyboardEvent('keydown',
+    {key:'ArrowRight',isComposing:true,bubbles:true,cancelable:true})));
+  await expect(3,1);
+  await press('Escape');await press('ArrowLeft');
+  assert.equal(await cell(3,0).evaluate(el=>el.classList.contains('dtf-cursor')),true);
+  await press('Shift+ArrowRight');
+  assert.equal(await page.locator('.dtf-picked').count(),2);
+  assert.equal(await doc(),source);
+
+  await setup(merged);await cell(2,2).click();await caret(0);
+  await press('ArrowLeft');await expect(1,0,1,1);
+  await press('ArrowRight');await expect(2,2,1,0);
+  assert.equal(await doc(),merged);
+
+  await setup(source);await cell(2,1).click();
+  await page.keyboard.insertText(':');
+  const picker=page.locator('.dtf-pop[data-kind=emoji]');
+  await picker.waitFor();
+  await press('ArrowRight');await expect(2,1,1,1);
+  await press('Escape');await press('ArrowRight');await expect(2,2,1,0);
+
+  const styled=source.replace('第三行','<span style="color:#ed5760">文字</span>');
+  await setup(styled);await cell(3,1).click();
+  await caret('<span style="color:#ed5760">'.length);await press('ArrowLeft');await expect(3,0);
+  await cell(3,1).click();await caret('<span style="color:#ed5760">文字'.length);
+  await press('ArrowRight');await expect(3,2);
+  assert.equal(await doc(),styled);
+
   await setup(source);
   await cell(2,1).click();
   await press('ArrowUp');await expect(1,1,2);

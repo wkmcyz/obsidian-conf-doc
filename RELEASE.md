@@ -1,14 +1,14 @@
-## ConfDoc 3.2.4
+## ConfDoc 3.2.5
 
-Press ↑ or ↓ while editing a cell to move line by line. At the first or last visual line the cursor moves into the same column of the adjacent row. You can keep typing without pressing Esc or clicking again.
+At the start of a cell, press ← to edit the end of the cell on the left. At the end, press → to edit the start of the cell on the right. Press ↑ or ↓ to move line by line. At the first or last visual line the cursor moves into the same column of the adjacent row. You can keep typing without pressing Esc or clicking again.
 
-在单元格里按 ↑ 或 ↓ 可以逐行移动。到第一行或最后一行时，光标直接进入同列的上一个或下一个单元格，可继续输入。
+在单元格开头按 ← 进入左格末尾，在末尾按 → 进入右格开头。空单元格直接切换。按 ↑ 或 ↓ 可以逐行移动。到第一行或最后一行时，光标直接进入同列的上一个或下一个单元格，可继续输入。
 
 Paste a spreadsheet range, web table or rectangular tab-separated text into Live Preview to create a Markdown table. Inside a table, pasting replaces a rectangle from the active cell and adds rows or columns as needed. Undo once to restore the original table.
 
 在实时预览的正文中粘贴电子表格、网页表格或用 Tab 分列的多行文本，可直接生成 Markdown 表格。粘贴到已有表格时，从当前格开始覆盖相应区域，表格会按需扩展，整次粘贴可一次撤销。
 
-**Manual installation** — Extract `conf-doc-3.2.4.zip` into your vault's `.obsidian/plugins/` directory. Reload Obsidian and enable ConfDoc. GitHub's source archives contain the project files.
+**Manual installation** — Extract `conf-doc-3.2.5.zip` into your vault's `.obsidian/plugins/` directory. Reload Obsidian and enable ConfDoc. GitHub's source archives contain the project files.
 
 **Existing local installations** — Disable `doc-table-flow` first. ConfDoc preserves its table layout comments. Copy your settings file if needed and reassign plugin hotkeys under the new name. See the [upgrade guide](https://github.com/wkmcyz/obsidian-conf-doc#install).
 

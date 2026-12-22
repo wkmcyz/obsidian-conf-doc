@@ -3,7 +3,7 @@ import {cellScope} from './shortcuts.js';
 import {Menu,Platform} from 'obsidian';
 import {mutate,merge,unmerge} from './model.js';
 import {matchTask} from './lists.js';
-import {openCell,listEdit,replaceCell,restoreCell,verticalGoal,landInCell} from './cell-editor.js';
+import {openCell,listEdit,replaceCell,restoreCell,atHorizontalEdge,verticalGoal,landInCell} from './cell-editor.js';
 import {add,button,palette,renderCell,clickPosition} from './dom.js';
 
 const directions={ArrowUp:'above',ArrowDown:'row',ArrowLeft:'left',ArrowRight:'col'};
@@ -121,7 +121,7 @@ export class Grid {
   pick(pos,extend=false,scroll=false) {
     if(!this.cell(pos))return;
     this.finish();
-    this.verticalColumn=undefined;
+    this.arrowLane=undefined;
     if(!at(pos,this.a))this.lastCaret=undefined;
     if(!extend)this.a=pos;
     this.b=pos;
@@ -202,7 +202,7 @@ export class Grid {
     if(fn(m)===false){this.host.warn(t("操作会破坏表头、合并区域或超出表格大小限制。","This change would break a header, split a merge or exceed the size limit."));return;}
     if(!this.commit(m,'structure'))return;
     this.lastCaret=undefined;
-    this.verticalColumn=undefined;
+    this.arrowLane=undefined;
     this.a=this.b={r:clamp(pos.r,this.rows-1),c:clamp(pos.c,this.cols-1)};
     this.active=true;this.draw();
     this.focus();this.cell()?.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -290,22 +290,34 @@ export class Grid {
       }
     }
   }
-  vertical(down,shift) {
-    const origin=shift?this.b:this.a;
-    const current=this.cell(origin);
-    const col=this.verticalColumn>=origin.c&&this.verticalColumn<origin.c+current.colSpan?
-      this.verticalColumn:origin.c;
-    const row=origin.r+(down?current.rowSpan:-1);
-    if(row<0||row>=this.rows)return false;
-    const {r,c}=this.covered.get(coord(row,col))??{r:row,c:col};
+  arrow(key,shift) {
+    const vertical=key==='ArrowUp'||key==='ArrowDown';
+    const forward=key==='ArrowDown'||key==='ArrowRight';
+    const origin=shift?this.b:this.a,cell=this.cell(origin);
+    let {r,c}=origin;
+    // Remember which row or column we entered a merged cell from.
+    if(vertical){
+      if(this.arrowLane?.c>=c&&this.arrowLane.c<c+cell.colSpan)c=this.arrowLane.c;
+      r+=forward?cell.rowSpan:-1;
+    }else{
+      if(this.arrowLane?.r>=r&&this.arrowLane.r<r+cell.rowSpan)r=this.arrowLane.r;
+      c+=forward?cell.colSpan:-1;
+    }
+    if(r<0||r>=this.rows||c<0||c>=this.cols)return false;
     const editing=!!this.input;
-    const goal=editing?verticalGoal(this.input,down):null;
-    if(editing&&goal==null)return false;
-    this.pick({r,c},shift,true);
-    this.verticalColumn=col;
+    let goal;
     if(editing){
-      this.start(down?0:undefined);
-      landInCell(this.input,down,goal);
+      if(vertical){
+        goal=verticalGoal(this.input,forward);
+        if(goal==null)return false;
+      }else if(!atHorizontalEdge(this.input,forward))return false;
+    }
+    const target=this.covered.get(coord(r,c))??{r,c};
+    this.pick({r:target.r,c:target.c},shift,true);
+    this.arrowLane=vertical?{c}:{r};
+    if(editing){
+      this.start(forward?0:undefined);
+      if(vertical)landInCell(this.input,forward,goal);
     }
     return true;
   }
@@ -342,20 +354,13 @@ export class Grid {
       else this.host.leave(false);
     } else if(key==='Tab'){
       stop();this.tab(shift);
-    } else if((key==='ArrowUp'||key==='ArrowDown')&&(!this.input||!shift)){
-      if(this.vertical(key==='ArrowDown',shift)||!this.input)stop();
+    } else if(Object.hasOwn(directions,key)&&(!this.input||!shift)){
+      if(this.arrow(key,shift)||!this.input)stop();
     } else if(this.input){
       if(key==='Enter'){stop();this.list(shift?(this.plugin.prefs.taskOnShift?'shift':'break'):'enter');}
       else if(key===' '&&!shift && this.list('space'))stop();
     } else if(key==='Enter'||key==='F2'){
       stop();this.pick(this.a);this.start();
-    } else if(Object.hasOwn(directions,key)){
-      stop();
-      const origin=shift?this.b:this.a;
-      let {r,c}=origin;
-      const dx=key==='ArrowRight'?1:-1;
-      do {c+=dx;}while(c>=0&&c<this.cols&&!this.cell({r,c}));
-      this.pick({r,c},shift,true);
     } else if(key==='Delete'||key==='Backspace'){stop();this.run('clear');}
     else if(key.length===1 && !this.multi) {
       stop();this.start();replaceCell(this.input,key);

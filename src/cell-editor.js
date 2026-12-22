@@ -131,6 +131,20 @@ const protectMarker=EditorState.transactionFilter.of(tr=>{
   return [tr,{selection:EditorSelection.cursor(pos),sequential:true}];
 });
 
+export function atHorizontalEdge(view,right) {
+  const {doc,selection}=view.state,cur=selection.main;
+  if(!cur.empty||selection.ranges.length!==1||view.compositionStarted)return false;
+  const edge=right?doc.length:firstText(doc.line(1));
+  if(cur.head===edge)return true;
+  // A hidden color/status tag takes up source positions but no visible text.
+  const from=right?cur.head:edge,to=right?edge:cur.head;
+  let hidden=false;
+  view.state.field(display).atomic.between(edge,edge,(a,b,mark)=>{
+    if(a===from&&b===to&&!mark.spec.widget)hidden=true;
+  });
+  return hidden;
+}
+
 // Leave vertical motion to CodeMirror until the caret reaches a visual edge.
 // A single logical line may occupy several rows in a narrow column.
 export function verticalGoal(view,down) {
@@ -166,7 +180,10 @@ function prefixKey(ev,view) {
   if(ev.key==='Backspace'){
     view.dispatch({changes:{from:line.from,to:cursor.head},selection:{anchor:line.from},
       userEvent:'delete.backward',annotations:isolateHistory.of('full')});
-  } else if(line.from>0)view.dispatch({selection:{anchor:line.from-1},scrollIntoView:true});
+  } else {
+    if(!line.from)return false; // The grid owns Left at the first task.
+    view.dispatch({selection:{anchor:line.from-1},scrollIntoView:true});
+  }
   return true;
 }
 

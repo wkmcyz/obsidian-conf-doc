@@ -11,7 +11,7 @@ The build reads English and Simplified Chinese labels, tags and shortcodes from 
 需要 Node.js 22 或更新版本和本地 Chrome。运行 `npm ci` 安装开发依赖，再运行 `npm run build`，产物是 `dist/conf-doc/` 下的四个文件。构建时会打包本地表情数据和许可声明。运行时仅由 Obsidian 提供 obsidian 和 @codemirror 的 state、view、commands 模块。
 
 - `npm test` 覆盖 Markdown 编解码、合并、移动、列表、标题与行内格式、选区和光标映射。
-- `test/table-interaction.mjs` 检查单元格内的换行、折行、上下跨格、合并区域、表格粘贴、撤销及源码模式。剪贴板用浏览器的 DataTransfer 和 ClipboardEvent 模拟，HTML 清理接口由测试宿主提供替身。
+- `test/table-interaction.mjs` 检查单元格内的换行、折行、四向跨格、合并区域、表格粘贴、撤销及源码模式。剪贴板用浏览器的 DataTransfer 和 ClipboardEvent 模拟，HTML 清理接口由测试宿主提供替身。
 - `test/table-toolbar.mjs` 检查顶部表格工具栏的显示时机、多表切换、进度、滚动位置和设置。运行 `node test/navigation.mjs` 时可通过 `TABLE_PREVIEW` 指定目录，生成正文、表格和表情提示的示例图。
 - `test/navigation.mjs` 检查导航栏与格式栏布局、窄分屏滚动、多面板隔离、原生标题栏隐藏和重建、插件卸载与设置切换。可同时设置 `OBSIDIAN_CSS` 和 `THEME_CSS` 在浏览器中加载本地样式，使用 `NAV_PREVIEW` 指定预览图的 PNG 输出路径。
 - `test/emoji.test.mjs` 和 `test/emoji.mjs` 覆盖四向网格导航、提示气泡、窄窗口、中英文检索、误触过滤、中文组字、鼠标键盘操作、两种编辑区、撤销、偏好保存和卸载。

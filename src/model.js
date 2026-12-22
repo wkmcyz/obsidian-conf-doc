@@ -1,8 +1,9 @@
 // Pure table model. Keep Markdown per-cell, so editing one box does not
 // reformat other rows, hand-padded cells, or original <br /> spellings.
-const MAX_ROWS = 1000, MAX_COLS = 64, MAX_CELLS = 12000, MAX_LENGTH = 1048576;
+const MAX_ROWS = 1000, MAX_COLS = 64, MAX_CELLS = 12000;
+export const MAX_LENGTH = 1048576;
 const range = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
-const dimensions = (h, w) => range(h, 1, MAX_ROWS) && range(w, 1, MAX_COLS) && h * w <= MAX_CELLS;
+export const dimensions = (h, w) => range(h, 1, MAX_ROWS) && range(w, 1, MAX_COLS) && h * w <= MAX_CELLS;
 const blankRow = w => Array(w).fill("");
 
 export function makeTable(rows, cols) {
@@ -222,6 +223,31 @@ export function findTables(text,protectedRanges) {
     i = last;
   }
   return tables;
+}
+
+// Paste one rectangular range in a single history step. Only grow at the
+// bottom/right, so existing column settings and merge coordinates stay put.
+export function pasteRange(m,r,c,rows) {
+  if(!rows.length||!rows[0].length||rows.some(row=>row.length!==rows[0].length)||
+    !range(r,0,m.cells.length-1)||!range(c,0,m.align.length-1))return false;
+  const bottom=r+rows.length, right=c+rows[0].length;
+  const h=Math.max(m.cells.length,bottom),w=Math.max(m.align.length,right);
+  if(!dimensions(h,w)||m.merges.some(box=>
+    box.r<bottom&&box.r+box.rs>r&&box.c<right&&box.c+box.cs>c))return false;
+  const extra=w-m.align.length;
+  if(extra){
+    m.widths.push(...Array(extra).fill(0));
+    m.align.push(...blankRow(extra));
+    for(const row of m.cells)row.push(...blankRow(extra));
+    if(m.source)for(const row of [...m.source.rows,m.source.sep])
+      row?.fields.push(...Array(extra).fill(null));
+  }
+  while(m.cells.length<h){
+    m.cells.push(blankRow(w));
+    m.source?.rows.push(null);
+  }
+  rows.forEach((row,i)=>m.cells[r+i].splice(c,row.length,...row));
+  return true;
 }
 
 export function merge(m, r1, c1, r2, c2) {

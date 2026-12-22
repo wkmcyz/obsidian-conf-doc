@@ -1,8 +1,11 @@
+import {isolateHistory} from '@codemirror/commands';
+import {clipboardTable,tableBlock,literalSelection} from './table-paste.js';
+import {pasteRange} from './model.js';
 import {TableToolbar} from './table-toolbar.js';
 import {ToolbarDock} from './toolbar-dock.js';
 import {EmojiPicker,insertEmoji,trackTrigger,triggerAt} from './emoji-picker.js';
 import {writeLink,linkTarget} from './links.js';
-import {Scope} from 'obsidian';
+import {Scope,sanitizeHTMLToDom} from 'obsidian';
 import {Prec} from '@codemirror/state';
 import {Decoration,EditorView,ViewPlugin} from '@codemirror/view';
 import {enabled,gridFor} from './extension.js';
@@ -145,6 +148,8 @@ class Bar {
       });
       this.schedule();
     },true);
+    // Capture before the note and cell editors consume a plain-text paste.
+    listen(view.dom,'paste',ev=>this.paste(ev),true);
     listen(view.dom,'focusin',()=>{this.syncScope();this.schedule();});
     listen(view.dom,'focusout',()=>{this.popScope();this.schedule();});
     listen(doc,'focusin',e=>{
@@ -234,6 +239,29 @@ class Bar {
     const {state}=this.view,sel=state.selection.main;
     if(state.selection.ranges.length!==1||blocked(state,this.field,sel.from,sel.to))return null;
     return {view:this.view};
+  }
+  paste(ev){
+    const {view}=this,grid=this.currentGrid();
+    if(!ev.clipboardData||ev.defaultPrevented||view.compositionStarted||!enabled(view.state))return;
+    const {doc:text,selection}=view.state,sel=selection.main;
+    if(grid){
+      if(grid.composing||grid.input?.compositionStarted||
+        (ev.target!==grid.root&&ev.target!==grid.input?.contentDOM))return;
+    }else if(ev.target!==view.contentDOM||!this.target())return;
+    const rows=clipboardTable(ev.clipboardData,sanitizeHTMLToDom);
+    const editor=grid?grid.input:view;
+    if(!rows||editor&&literalSelection(editor.state))return;
+    const insert=grid?null:tableBlock(text,sel,rows);
+    if(!grid&&!insert)return;
+    ev.preventDefault();ev.stopPropagation();
+    this.close();
+    if(grid){
+      const [r,c]=grid.rect;
+      grid.change(m=>pasteRange(m,r,c,rows),{r,c});
+    }else{
+      view.dispatch({changes:{from:sel.from,to:sel.to,insert},selection:{anchor:sel.from+insert.length},
+        annotations:isolateHistory.of('full'),userEvent:'input.paste',scrollIntoView:true});
+    }
   }
   trackEmoji(update){
     if(!this.live||this.composingEmoji||!this.plugin.prefs.emojiOnColon||this.doc.activeElement!==update.view.contentDOM)return;

@@ -3,7 +3,7 @@ import {cellScope} from './shortcuts.js';
 import {Menu,Platform} from 'obsidian';
 import {mutate,merge,unmerge} from './model.js';
 import {matchTask} from './lists.js';
-import {openCell,listEdit,replaceCell,restoreCell} from './cell-editor.js';
+import {openCell,listEdit,replaceCell,restoreCell,verticalGoal,landInCell} from './cell-editor.js';
 import {add,button,palette,renderCell,clickPosition} from './dom.js';
 
 const directions={ArrowUp:'above',ArrowDown:'row',ArrowLeft:'left',ArrowRight:'col'};
@@ -59,6 +59,7 @@ export class Grid {
       edge.title=t("拖动调整列宽，双击恢复自动","Drag to resize. Double-click to reset.");
     }
     const body=add(this.table,'tbody'), covered=new Map();
+    this.covered=covered;
     for(const box of this.m.merges)
       for(let r=box.r;r<box.r+box.rs;r++)
         for(let c=box.c;c<box.c+box.cs;c++)covered.set(coord(r,c),box);
@@ -120,6 +121,7 @@ export class Grid {
   pick(pos,extend=false,scroll=false) {
     if(!this.cell(pos))return;
     this.finish();
+    this.verticalColumn=undefined;
     if(!at(pos,this.a))this.lastCaret=undefined;
     if(!extend)this.a=pos;
     this.b=pos;
@@ -200,6 +202,7 @@ export class Grid {
     if(fn(m)===false){this.host.warn(t("操作会破坏表头、合并区域或超出表格大小限制。","This change would break a header, split a merge or exceed the size limit."));return;}
     if(!this.commit(m,'structure'))return;
     this.lastCaret=undefined;
+    this.verticalColumn=undefined;
     this.a=this.b={r:clamp(pos.r,this.rows-1),c:clamp(pos.c,this.cols-1)};
     this.active=true;this.draw();
     this.focus();this.cell()?.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -287,6 +290,25 @@ export class Grid {
       }
     }
   }
+  vertical(down,shift) {
+    const origin=shift?this.b:this.a;
+    const current=this.cell(origin);
+    const col=this.verticalColumn>=origin.c&&this.verticalColumn<origin.c+current.colSpan?
+      this.verticalColumn:origin.c;
+    const row=origin.r+(down?current.rowSpan:-1);
+    if(row<0||row>=this.rows)return false;
+    const {r,c}=this.covered.get(coord(row,col))??{r:row,c:col};
+    const editing=!!this.input;
+    const goal=editing?verticalGoal(this.input,down):null;
+    if(editing&&goal==null)return false;
+    this.pick({r,c},shift,true);
+    this.verticalColumn=col;
+    if(editing){
+      this.start(down?0:undefined);
+      landInCell(this.input,down,goal);
+    }
+    return true;
+  }
   // Keep application shortcuts local to the grid for the lifetime of focus.
   enterScope() {
     if(this.dead||this.taskScope)return;
@@ -320,6 +342,8 @@ export class Grid {
       else this.host.leave(false);
     } else if(key==='Tab'){
       stop();this.tab(shift);
+    } else if((key==='ArrowUp'||key==='ArrowDown')&&(!this.input||!shift)){
+      if(this.vertical(key==='ArrowDown',shift)||!this.input)stop();
     } else if(this.input){
       if(key==='Enter'){stop();this.list(shift?(this.plugin.prefs.taskOnShift?'shift':'break'):'enter');}
       else if(key===' '&&!shift && this.list('space'))stop();
@@ -329,8 +353,8 @@ export class Grid {
       stop();
       const origin=shift?this.b:this.a;
       let {r,c}=origin;
-      const dy=+(key==='ArrowDown')-(key==='ArrowUp'),dx=+(key==='ArrowRight')-(key==='ArrowLeft');
-      do {r+=dy;c+=dx;}while(r>=0&&r<this.rows&&c>=0&&c<this.cols&&!this.cell({r,c}));
+      const dx=key==='ArrowRight'?1:-1;
+      do {c+=dx;}while(c>=0&&c<this.cols&&!this.cell({r,c}));
       this.pick({r,c},shift,true);
     } else if(key==='Delete'||key==='Backspace'){stop();this.run('clear');}
     else if(key.length===1 && !this.multi) {

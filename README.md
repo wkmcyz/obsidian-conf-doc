@@ -35,6 +35,12 @@ The smile button opens a searchable picker. To use only the button or a custom h
 
 Search works offline. The plugin saves up to eight recent emoji in this vault’s preferences. It inserts Unicode characters directly into Markdown. Appearance and support for newer characters depend on the system font. See [data credits](THIRD-PARTY-NOTICES.txt).
 
+## Paste a table
+
+In Live Preview, paste a table from a spreadsheet or web page into a paragraph. ConfDoc creates a Markdown table with the first row as the header. Plain text needs tabs between columns, line breaks between rows and at least two rows with the same number of columns (two or more). Code blocks keep the original text.
+
+Inside a table, pasting replaces the rectangle starting at the active cell or the top left of a selection. The table grows as needed. Undo once to restore the previous contents and size. Split merged cells in the destination first. ConfDoc imports text and line breaks. Source styles, formulas and merge layout are omitted.
+
 ## Try a grouped checklist
 
 Type `/table` on an empty line and choose **Insert grouped checklist**. Click a cell and type `[]` followed by a space to start a task. Click its checkbox or use the checklist shortcut. The counter above the table tracks completion.
@@ -43,6 +49,7 @@ Type `/table` on an empty line and choose **Insert grouped checklist**. Click a 
 | --- | --- |
 | Continue a list or checklist inside the cell | Enter. Shift + Enter also continues a task by default. Turn this off in settings for a plain line break. |
 | Toggle a task | Cmd + L on macOS, Ctrl + L on Windows or Linux by default. Custom bindings take precedence. |
+| Move up or down while editing | ↑ or ↓ moves one visual line at a time. At the first or last line it enters the adjacent cell in the same column. |
 | Move to the next or previous cell | Tab or Shift + Tab |
 | Reorder a row or column | Drag its handle. Drag a column edge to resize it. |
 | Style text | Select text and use the top toolbar. A floating toolbar also appears inside cells. |

@@ -210,7 +210,14 @@ function host(state, cm, keys, markdown, icons, createElement) {
       event.preventDefault();event.stopPropagation();
     }
   },true);
-  const obsidian = {Scope, Plugin, PluginSettingTab, Setting, EditorSuggest, Notice, Menu,
+  // Inert test fixture for the host's clipboard sanitizer.
+  function sanitizeHTMLToDom(html) {
+    const template=document.createElement('template');
+    template.innerHTML=html;
+    for(const el of template.content.querySelectorAll('script,iframe,object'))el.remove();
+    return template.content;
+  }
+  const obsidian = {sanitizeHTMLToDom, Scope, Plugin, PluginSettingTab, Setting, EditorSuggest, Notice, Menu,
     getLanguage:()=>document.documentElement.lang||'zh',setIcon, editorLivePreviewField, Platform: {isMacOS: true, isDesktop: true}};
   const defaults={
     'editor:toggle-bold':[{modifiers:['Mod'],key:'B'}],

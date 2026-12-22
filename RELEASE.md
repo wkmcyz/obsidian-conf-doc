@@ -1,14 +1,14 @@
-## ConfDoc 3.2.3
+## ConfDoc 3.2.4
 
-Type a colon in a paragraph or table cell to open the emoji grid. Move with the arrow keys or hover to see a name and shortcode above or below the grid. Press Enter to insert or Esc to dismiss and keep your text. The toolbar picker uses the same controls.
+Press ↑ or ↓ while editing a cell to move line by line. At the first or last visual line the cursor moves into the same column of the adjacent row. You can keep typing without pressing Esc or clicking again.
 
-输入英文冒号即可打开表情网格。用四个方向键移动，或将鼠标悬停在表情上，查看名称和快捷词。回车插入，Esc 收起并保留已输入的文字。正文、单元格和顶部笑脸按钮都支持这些操作。
+在单元格里按 ↑ 或 ↓ 可以逐行移动。到第一行或最后一行时，光标直接进入同列的上一个或下一个单元格，可继续输入。
 
-Select or edit a table cell to show table actions just below the formatting toolbar. Switch tables to see the current table’s controls and task count. Return to the note body to hide the row. In narrow panes the labels and progress count collapse to make room for actions.
+Paste a spreadsheet range, web table or rectangular tab-separated text into Live Preview to create a Markdown table. Inside a table, pasting replaces a rectangle from the active cell and adds rows or columns as needed. Undo once to restore the original table.
 
-选中或编辑单元格时，表格操作会出现在顶部格式栏下方。切换表格时，按钮和待办进度跟随当前表格。回到正文时自动收起。窄分屏会优先保留操作图标，逐步隐藏文字标签和进度。
+在实时预览的正文中粘贴电子表格、网页表格或用 Tab 分列的多行文本，可直接生成 Markdown 表格。粘贴到已有表格时，从当前格开始覆盖相应区域，表格会按需扩展，整次粘贴可一次撤销。
 
-**Manual installation** — Extract `conf-doc-3.2.3.zip` into your vault's `.obsidian/plugins/` directory. Reload Obsidian and enable ConfDoc. GitHub's source archives contain the project files.
+**Manual installation** — Extract `conf-doc-3.2.4.zip` into your vault's `.obsidian/plugins/` directory. Reload Obsidian and enable ConfDoc. GitHub's source archives contain the project files.
 
 **Existing local installations** — Disable `doc-table-flow` first. ConfDoc preserves its table layout comments. Copy your settings file if needed and reassign plugin hotkeys under the new name. See the [upgrade guide](https://github.com/wkmcyz/obsidian-conf-doc#install).
 
